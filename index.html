@@ -1,0 +1,4116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tính Cước &amp; Thời Gian Giao Hàng (34 Tỉnh/Thành)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --green-border: #bbf7d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --radius: 12px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(59, 130, 246, 0.35);
+      --green-soft: rgba(22, 163, 74, 0.14);
+      --green-border: rgba(22, 163, 74, 0.35);
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --amber-border: rgba(217, 119, 6, 0.35);
+      --red-soft: rgba(220, 38, 38, 0.14);
+      --red-border: rgba(220, 38, 38, 0.35);
+      --purple-soft: rgba(124, 58, 237, 0.16);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-wrap { max-width: 1320px; margin: 0 auto; padding: 12px 14px 28px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* HEADER */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .header-left h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .pill-btn:hover { background: var(--primary); color: #fff; }
+    body.dark .pill-btn { color: #93c5fd; }
+    body.dark .pill-btn:hover { color: #fff; }
+
+    .auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green);
+      cursor: pointer;
+    }
+    .auto-badge.paused { border-color: var(--amber-border); background: var(--amber-soft); color: var(--amber); }
+    .auto-badge.error { border-color: var(--red-border); background: var(--red-soft); color: var(--red); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* BUTTONS & INPUTS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-green:hover { filter: brightness(0.94); }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-danger { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    input[type="text"], input[type="number"], input[type="url"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:disabled { opacity: 0.5; background: var(--surface-alt); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    textarea { font-family: inherit; resize: vertical; }
+
+    /* CARDS & LAYOUT */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 { font-size: 13.5px; font-weight: 800; }
+    .card-body { padding: 12px 14px; }
+
+    .grid-t1 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .grid-t1 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 10px; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    @media (max-width: 520px) { .form-2 { grid-template-columns: 1fr; } }
+
+    .segmented {
+      display: flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+    }
+    .segmented.mode-toggle button.active[data-mode="express"] { background: var(--amber); }
+    .segmented.mode-toggle button.active[data-mode="both"] { background: var(--green); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .sender-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .sender-summary { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+    .sender-summary strong { color: var(--text); }
+    .route-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .check-row input { width: auto; margin-top: 2px; }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .dim-grid > div {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+    }
+    .dim-warn { border-color: var(--amber-border) !important; background: var(--amber-soft) !important; color: var(--amber); }
+    .dim-ok { border-color: var(--green-border) !important; background: var(--green-soft) !important; color: var(--green); }
+
+    .prov-detail-card {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .prov-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .prov-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .prov-list-panel {
+      margin-top: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    .prov-list-group-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .prov-list-row {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      transition: background 0.12s;
+    }
+    .prov-list-row:hover { background: var(--primary-soft); }
+    .prov-list-row.active { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+    .prov-list-row .prov-row-name { font-size: 12px; font-weight: 700; display: block; }
+    .prov-list-row .prov-row-old { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 1px; }
+
+    /* STATUS STRIP & BANNERS */
+    .live-strip {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+    }
+    .banner {
+      display: none;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      border: 1px solid;
+    }
+    .banner.show { display: block; }
+    .banner-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .banner-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .b-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .b-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .b-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .b-gray { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
+
+    /* HIGHLIGHTS */
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) { .highlights { grid-template-columns: 1fr; } }
+    .hl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--primary);
+    }
+    .hl-card.cheap { border-top-color: var(--green); }
+    .hl-card.fast { border-top-color: var(--amber); }
+    .hl-card.bal { border-top-color: var(--primary); }
+    .hl-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .hl-name { font-size: 13.5px; font-weight: 800; margin-top: 3px; }
+    .hl-price { font-size: 19px; font-weight: 900; margin-top: 2px; }
+    .hl-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* TIMELINE */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 720px) { .timeline { grid-template-columns: 1fr; } }
+    .tl-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 9px;
+      position: relative;
+    }
+    .tl-step.active { border-color: var(--primary-border); background: var(--primary-soft); }
+    .tl-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 19px; height: 19px; border-radius: 50%;
+      background: var(--primary); color: #fff; font-size: 10px; font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .tl-title { font-size: 12px; font-weight: 800; }
+    .tl-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .tl-date { font-size: 11px; font-weight: 800; color: var(--primary); margin-top: 3px; }
+
+    /* TABLES */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-alt); font-size: 11px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: var(--primary-soft); }
+    tr.selected td { background: var(--primary-soft); font-weight: 600; }
+    .old-names { font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
+    .text-best { color: var(--green); font-weight: 800; }
+
+    @keyframes priceFlash {
+      0% { background-color: var(--amber-soft); }
+      100% { background-color: transparent; }
+    }
+    .price-flash { animation: priceFlash 0.65s ease-out; }
+
+    /* TAB 3 GRID */
+    .grid-t3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) { .grid-t3 { grid-template-columns: 1fr; } }
+    .tariff-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 8px;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    /* CHANH XE TAB 4 */
+    .grid-t4 {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .grid-t4 { grid-template-columns: 1fr; } }
+    .cx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+    .cx-card.inactive { opacity: 0.68; border-left-color: var(--border-strong); }
+    .cx-prov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 4px 8px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      margin-top: 6px;
+    }
+    .cx-prov-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .cx-prov-item input { width: auto; }
+    .carrier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .carrier-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow);
+    }
+    .carrier-mini.cx { border-color: rgba(124, 58, 237, 0.35); background: var(--purple-soft); }
+
+    /* ZIP BOX */
+    .zip-box {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .zip-box ul { margin: 5px 0 8px 18px; color: var(--text-muted); font-size: 11.5px; line-height: 1.5; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%; max-width: 700px; max-height: 90vh;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .modal-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 10px 16px; border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    .sender-item {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; background: var(--surface-alt);
+      margin-bottom: 8px;
+    }
+    .sender-item.active { border-color: var(--primary-border); background: var(--primary-soft); }
+    .form-err {
+      display: none; font-size: 11.5px; font-weight: 700;
+      color: var(--red); background: var(--red-soft); border: 1px solid var(--red-border);
+      padding: 7px 10px; border-radius: 8px; margin-bottom: 10px;
+    }
+    .form-err.show { display: block; }
+
+    /* TOAST & FOOTER */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 9px 16px;
+      border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      z-index: 2000; box-shadow: var(--shadow-md);
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer {
+      margin-top: 14px; font-size: 11.5px; color: var(--text-muted);
+      text-align: center; line-height: 1.5;
+    }
+
+    /* RESPONSIVE HELPERS & BAR CHART */
+    .tab-txt-mob { display: none; }
+    .t2-scroll-hint {
+      display: none;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 6px 14px 4px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+    }
+    .mobile-jump-bar { display: none; }
+    .chart-mode-seg { width: 210px; }
+    .t2-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .t2-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .t2-view-seg { width: 230px; }
+    .t2-mode-seg { width: 240px; }
+    .t2-filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .t2-zone-sel { width: 155px; }
+    .t2-search-inp { width: 190px; }
+    #resultsCol { scroll-margin-top: 10px; }
+    .btn, .chip, .tab-btn, .pill-btn, .auto-badge, .segmented button, .prov-list-row {
+      touch-action: manipulation;
+    }
+    .table-wrap, .modal-body, .prov-list-panel, .cx-prov-grid {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* BIỂU ĐỒ THANH HTML ĐÁP ỨNG (KHÔNG BỊ CO NHỎ CHỮ TRÊN ĐIỆN THOẠI) */
+    .bar-chart { display: flex; flex-direction: column; gap: 9px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 92px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .bar-name {
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-track {
+      height: 20px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.28s ease;
+    }
+    .bar-fill.best { background: var(--green); }
+    .bar-fill.cx { background: var(--purple); }
+    .bar-fill.exp { background: var(--amber); }
+    .bar-fill.std { background: var(--primary); }
+    .bar-val {
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* TỐI ƯU MÀN HÌNH ĐỨNG ĐIỆN THOẠI (<= 640px) */
+    @media (max-width: 640px) {
+      html, body { overflow-x: clip; }
+      body { font-size: 14px; line-height: 1.48; }
+      .app-wrap {
+        padding: 8px 10px calc(86px + env(safe-area-inset-bottom));
+      }
+      body.on-tab1 .app-wrap {
+        padding-bottom: calc(148px + env(safe-area-inset-bottom));
+      }
+
+      /* Header gọn gàng */
+      .header { padding: 10px 12px; gap: 8px; border-radius: 12px; margin-bottom: 10px; }
+      .header-left { width: 100%; }
+      .header-left h1 { font-size: 15.5px; gap: 6px; }
+      .header-sub { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 7px; }
+      .pill-btn {
+        width: 100%;
+        justify-content: space-between;
+        text-align: left;
+        padding: 7px 11px;
+        font-size: 12px;
+        border-radius: 10px;
+      }
+      .auto-badge { align-self: flex-start; font-size: 11.5px; padding: 5px 10px; }
+      .header-actions {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .header-actions .btn { width: 100%; min-height: 38px; font-size: 12px; }
+
+      /* Thanh điều hướng đáy kiểu ứng dụng di động */
+      .tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        margin: 0;
+        border-radius: 16px 16px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        border-top: 1px solid var(--border-strong);
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.12);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        overflow: visible;
+      }
+      body.dark .tabs {
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+      }
+      .tab-btn {
+        min-width: 0;
+        padding: 6px 2px;
+        min-height: 50px;
+        border-radius: 10px;
+        font-size: 11px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        white-space: normal;
+        line-height: 1.2;
+      }
+      .tab-txt-desk { display: none; }
+      .tab-txt-mob {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-weight: 700;
+      }
+      .tab-ico { font-size: 17px; line-height: 1; }
+      .tab-cx-badge {
+        position: absolute;
+        top: 3px;
+        right: 6px;
+        font-size: 9.5px;
+        padding: 1px 5px;
+        border-radius: 999px;
+      }
+      .tab-btn.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        box-shadow: none;
+      }
+      body.dark .tab-btn.active {
+        color: #93c5fd;
+      }
+
+      /* Thanh nhảy nhanh kết quả trên Tab 1 */
+      body.on-tab1 .mobile-jump-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        z-index: 800;
+        background: var(--surface);
+        border: 1px solid var(--primary-border);
+        border-left: 4px solid var(--green);
+        border-radius: 12px;
+        padding: 8px 10px;
+        box-shadow: var(--shadow-md);
+      }
+      .mjb-info { min-width: 0; flex: 1; }
+      .mjb-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); line-height: 1.2; }
+      .mjb-val {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--green);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-jump-bar .btn { flex-shrink: 0; min-height: 36px; padding: 6px 12px; font-size: 12px; }
+
+      /* Ẩn thanh nổi khi mở bàn phím nhập liệu */
+      body.kb-open .tabs,
+      body.kb-open .mobile-jump-bar { display: none !important; }
+
+      /* Chống tự phóng to trên iOS & tăng vùng chạm */
+      input[type="text"],
+      input[type="number"],
+      input[type="url"],
+      input[type="date"],
+      select,
+      textarea {
+        font-size: 16px;
+        padding: 9px 10px;
+        min-height: 42px;
+        border-radius: 10px;
+      }
+      textarea { min-height: 76px; }
+      input[type="range"] { height: 28px; accent-color: var(--primary); }
+      input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
+      .btn { min-height: 40px; font-size: 13px; border-radius: 9px; }
+      .btn-sm { min-height: 36px; font-size: 12px; padding: 6px 10px; }
+      .chip { font-size: 12px; padding: 6px 10px; min-height: 34px; display: inline-flex; align-items: center; }
+      .segmented button { font-size: 12px; padding: 8px 6px; min-height: 38px; line-height: 1.2; }
+      .check-row { font-size: 13px; padding: 5px 0; align-items: center; }
+      .check-row input[type="checkbox"] { width: 19px; height: 19px; margin-top: 0; flex-shrink: 0; }
+      .old-names { font-size: 11.5px; }
+      .field-label { font-size: 12px; }
+
+      .card { border-radius: 12px; margin-bottom: 10px; }
+      .card-header { padding: 10px 12px; }
+      .card-body { padding: 11px 12px; }
+      .live-strip { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; padding: 10px 12px; }
+
+      /* 3 thẻ nổi bật gọn ngang để so sánh ngay trong 1 màn hình */
+      .highlights { gap: 8px; margin-bottom: 10px; }
+      .hl-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        border-top: 1px solid var(--border);
+        border-left: 4px solid var(--primary);
+      }
+      .hl-card.cheap { border-left-color: var(--green); }
+      .hl-card.fast { border-left-color: var(--amber); }
+      .hl-card.bal { border-left-color: var(--primary); }
+      .hl-title { grid-column: 1; grid-row: 1; font-size: 11px; }
+      .hl-name { grid-column: 1; grid-row: 2; font-size: 14px; margin-top: 1px; }
+      .hl-price { grid-column: 2; grid-row: 1 / span 2; font-size: 19px; text-align: right; margin-top: 0; }
+      .hl-meta { grid-column: 1 / -1; grid-row: 3; font-size: 11.5px; margin-top: 4px; }
+
+      /* Lộ trình 5 chặng kiểu dòng thời gian dọc gọn */
+      .timeline { gap: 6px; }
+      .tl-step {
+        display: grid;
+        grid-template-columns: 24px 1fr auto;
+        column-gap: 8px;
+        row-gap: 1px;
+        align-items: center;
+        padding: 8px 10px;
+      }
+      .tl-num { grid-column: 1; grid-row: 1 / span 2; width: 22px; height: 22px; margin-bottom: 0; font-size: 11px; }
+      .tl-title { grid-column: 2; grid-row: 1; font-size: 12.5px; }
+      .tl-desc { grid-column: 2; grid-row: 2; font-size: 11px; margin-top: 0; }
+      .tl-date { grid-column: 3; grid-row: 1 / span 2; font-size: 12px; margin-top: 0; text-align: right; white-space: nowrap; }
+
+      /* Biểu đồ thanh trên điện thoại: tên + giá trên 1 hàng, thanh rộng 100% */
+      .chart-mode-seg { width: 100%; }
+      .bar-chart { gap: 11px; }
+      .bar-row {
+        grid-template-columns: 1fr auto;
+        row-gap: 4px;
+        column-gap: 8px;
+      }
+      .bar-name { grid-column: 1; grid-row: 1; white-space: normal; font-size: 12.5px; }
+      .bar-val { grid-column: 2; grid-row: 1; font-size: 13px; }
+      .bar-track { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+
+      /* Lưới thẻ nhanh 2 cột để xem nhiều hãng cùng lúc */
+      .carrier-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .carrier-mini { padding: 8px 9px; }
+      .carrier-mini > div:nth-child(2) { font-size: 12px; line-height: 1.3; }
+      .carrier-mini > div:nth-child(3) { font-size: 15px !important; }
+
+      /* Bảng chi tiết Tab 1 chuyển sang dạng thẻ — không phải vuốt ngang */
+      #t1Table, #t1Table tbody { display: block; width: 100%; }
+      #t1Table thead { display: none; }
+      #t1Table tbody { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+      #t1Table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      #t1Table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: none;
+        text-align: left;
+        white-space: normal;
+        font-size: 12px;
+      }
+      #t1Table tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      #t1Table tbody td.t1-col-name {
+        grid-column: 1 / -1;
+        display: block;
+        padding-bottom: 7px;
+        margin-bottom: 1px;
+        border-bottom: 1px dashed var(--border);
+        font-size: 13.5px;
+      }
+      #t1Table tbody td.t1-col-name::before { content: none; }
+      #t1Table tbody td.t1-col-sla,
+      #t1Table tbody td.t1-col-total {
+        grid-row: 4;
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 7px;
+        margin-top: 2px;
+        border-top: 1px dashed var(--border);
+      }
+      #t1Table tbody td.t1-col-total {
+        grid-column: 2;
+        align-items: flex-end;
+        text-align: right;
+      }
+      #t1Table tbody td.t1-col-total strong {
+        font-size: 17px;
+        color: var(--green);
+      }
+      #t1Table tbody td.t1-col-sla { grid-column: 1; }
+      #tab1 .card-header .chips { width: 100%; }
+      #tab1 #btnCopyQuote { width: 100%; }
+
+      /* Tab 2: bộ lọc giãn rộng & cố định cột tỉnh khi vuốt ngang */
+      .t2-toolbar { flex-direction: column; align-items: stretch; }
+      .t2-controls, .t2-filters { width: 100%; flex-direction: column; align-items: stretch; }
+      .t2-view-seg, .t2-mode-seg, .t2-zone-sel, .t2-search-inp { width: 100%; }
+      .t2-scroll-hint { display: block; }
+      #tab2 .card-header > div:last-child {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      #t2TableWrap th:first-child,
+      #t2TableWrap td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        min-width: 150px;
+        max-width: 175px;
+        background: var(--surface);
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+      }
+      #t2TableWrap th:first-child { background: var(--surface-alt); z-index: 3; }
+      #t2TableWrap tr.selected td:first-child { background: #eff6ff; }
+      body.dark #t2TableWrap tr.selected td:first-child { background: #16243d; }
+
+      /* Tab 4 form 3 ô đổi sang 2 cột + ô thứ 3 trọn hàng */
+      #tab4 .form-3 { grid-template-columns: 1fr 1fr; gap: 8px; }
+      #tab4 .form-3 > .field:last-child { grid-column: 1 / -1; }
+      #tab4 .card-header > div:last-child { width: 100%; }
+      #tab4 .card-header > div:last-child .btn { flex: 1 1 calc(50% - 4px); }
+      .cx-prov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 220px; gap: 6px; }
+      .cx-prov-item { font-size: 12px; padding: 3px 0; }
+      .cx-prov-item input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; }
+
+      /* Modal người gửi dạng Bottom Sheet trên điện thoại */
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal {
+        max-width: 100%;
+        max-height: 92vh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+      }
+      .modal-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+      .modal-footer > div { width: 100%; }
+      .modal-footer > div .btn { flex: 1 1 auto; }
+      #btnCloseModal2 { width: 100%; }
+
+      /* Toast đặt cao hơn thanh nhảy nhanh & thanh tab đáy */
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        font-size: 13px;
+        padding: 10px 16px;
+      }
+      body.on-tab1 .toast {
+        bottom: calc(136px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Màn hình siêu nhỏ (<= 360px) */
+    @media (max-width: 360px) {
+      .carrier-grid { grid-template-columns: 1fr; }
+      .dim-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      .header-actions, .tabs, .mobile-jump-bar, .t2-scroll-hint, .btn, .modal-backdrop, .toast, #tab1, #tab3, #tab4 { display: none !important; }
+      #tab2 { display: block !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap" id="appRoot">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <h1>🚚 Tính Cước &amp; Thời Gian Giao Hàng <span class="badge b-blue">34 Tỉnh/Thành</span></h1>
+        <div class="header-sub">
+          <button type="button" class="pill-btn" id="headerSenderBtn" title="Bấm để đổi hoặc thêm địa chỉ người gửi">
+            <span id="headerSenderText">📍 Điểm gửi: 83 Phú Hữu, xã Phú Hòa, tỉnh An Giang</span>
+            <strong>Đổi / Thêm</strong>
+          </button>
+          <button type="button" class="auto-badge" id="headerAutoBtn" title="Chuyển nhanh tới Tab Cập nhật &amp; Đồng bộ giá">
+            <span class="dot"></span>
+            <span id="headerAutoText">AutoSync: BẬT • v2026.12</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" id="btnTheme">🌙 Giao diện tối</button>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab1">
+        <span class="tab-txt-desk">1. Tính cước &amp; Thời gian giao</span>
+        <span class="tab-txt-mob"><span class="tab-ico">🧮</span><span>Tính cước</span></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab2">
+        <span class="tab-txt-desk">2. Bảng 34 Tỉnh/Thành</span>
+        <span class="tab-txt-mob"><span class="tab-ico">📊</span><span>34 Tỉnh</span></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab3">
+        <span class="tab-txt-desk">3. Cập nhật &amp; Đồng bộ giá</span>
+        <span class="tab-txt-mob"><span class="tab-ico">🔄</span><span>Đồng bộ</span></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab4">
+        <span class="tab-txt-desk">4. Chành xe (Tự lưu) </span>
+        <span class="tab-txt-mob"><span class="tab-ico">🚛</span><span>Chành xe</span></span>
+        <span class="badge b-purple tab-cx-badge" id="tabCxCount">4</span>
+      </button>
+    </nav>
+
+    <!-- ===================== TAB 1 ===================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="grid-t1">
+        <!-- CỘT NHẬP LIỆU -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📦 Thông tin đơn hàng</h2>
+            <button type="button" class="btn btn-sm" id="btnResetOrder">↺ Đặt lại</button>
+          </div>
+          <div class="card-body">
+            <!-- Địa chỉ người gửi -->
+            <div class="sender-box">
+              <div class="field-label"><span>📍 Địa chỉ người gửi (Điểm đi)</span></div>
+              <select id="senderSelect" aria-label="Chọn địa chỉ người gửi"></select>
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddSenderQuick" style="flex:1;">+ Thêm mới</button>
+                <button type="button" class="btn btn-sm" id="btnManageSenders" style="flex:1;">⚙️ Quản lý</button>
+              </div>
+              <div class="sender-summary" id="senderSummary"></div>
+            </div>
+
+            <!-- Chế độ dịch vụ -->
+            <div class="field">
+              <div class="field-label"><span>⚡ Hình thức gửi</span></div>
+              <div class="segmented mode-toggle" id="modeToggleT1">
+                <button type="button" data-mode="standard" class="active">Gửi thường</button>
+                <button type="button" data-mode="express">Hỏa tốc</button>
+                <button type="button" data-mode="both">So sánh cả hai</button>
+              </div>
+            </div>
+
+            <!-- Chọn nhanh khu vực -->
+            <div class="field">
+              <div class="field-label"><span>🗺️ Chọn nhanh 6 khu vực</span></div>
+              <div class="chips" id="zoneChips"></div>
+            </div>
+
+            <!-- Tìm kiếm & chọn tỉnh nhận -->
+            <div class="field">
+              <div class="field-label">
+                <span>🔎 Tìm nhanh tỉnh nhận (tên mới hoặc cũ)</span>
+                <span class="old-names" id="provSearchMeta"></span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <input type="text" id="provSearch" placeholder="VD: Hà Nội, Kiên Giang, Bình Dương, Đà Nẵng...">
+                <button type="button" class="btn btn-sm" id="btnClearProvSearch" title="Xóa từ khóa tìm kiếm" style="display:none; padding:7px 10px;">✕</button>
+              </div>
+              <div class="chips" id="provQuickChips" style="margin-top:5px;"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>📌 Tỉnh / Thành phố nhận (34 tỉnh)</span>
+                <span class="badge b-green tabular" id="provCountBadge">34/34 tỉnh</span>
+              </div>
+              <select id="provinceSelect" aria-label="Chọn tỉnh hoặc thành phố nhận trong 34 tỉnh thành"></select>
+              <div class="prov-detail-card" id="destProvDetail"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px;">
+                <span class="old-names">Xem đầy đủ từng tỉnh theo 6 khu vực:</span>
+                <button type="button" class="btn btn-sm" id="btnToggleAllProvs">📋 Mở danh sách 34 tỉnh</button>
+              </div>
+              <div class="prov-list-panel" id="allProvsPanel" style="display:none;"></div>
+            </div>
+
+            <div class="field" id="destAgSubWrap" style="display:none;">
+              <div class="field-label"><span>Phân vùng cũ tại An Giang (VNPost NT1/NT2)</span></div>
+              <div class="segmented" id="destAgSubToggle">
+                <button type="button" data-ag="AG" class="active">An Giang cũ</button>
+                <button type="button" data-ag="KG">Kiên Giang cũ</button>
+              </div>
+            </div>
+
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>Loại tuyến nhận</span></div>
+                <div class="segmented" id="addrToggle">
+                  <button type="button" data-addr="P" class="active">Phường</button>
+                  <button type="button" data-addr="X">Xã</button>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Phụ phí huyện đảo</span></div>
+                <select id="islandSelect">
+                  <option value="0">Không (đất liền)</option>
+                  <option value="1">Phú Quốc, Côn Đảo (+7.5k)</option>
+                  <option value="2">Lý Sơn, Cát Hải, Cô Tô (+15k)</option>
+                  <option value="3">Kiên Hải (+22.5k)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Cân nặng -->
+            <div class="field">
+              <div class="field-label">
+                <span>⚖️ Cân nặng (1 – 100 kg)</span>
+                <span class="badge b-blue tabular" id="wBadge">1 kg</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="range" id="wRange" min="1" max="50" step="0.5" value="1" style="flex:1;">
+                <input type="number" id="wInput" min="1" max="100" step="0.5" value="1" inputmode="decimal" style="width:82px; flex-shrink:0;">
+              </div>
+              <div class="chips" style="margin-top:6px;">
+                <button type="button" class="chip w-preset active" data-w="1">1kg</button>
+                <button type="button" class="chip w-preset" data-w="2">2kg</button>
+                <button type="button" class="chip w-preset" data-w="5">5kg</button>
+                <button type="button" class="chip w-preset" data-w="10">10kg</button>
+                <button type="button" class="chip w-preset" data-w="15">15kg</button>
+                <button type="button" class="chip w-preset" data-w="20">20kg</button>
+                <button type="button" class="chip w-preset" data-w="30">30kg</button>
+                <button type="button" class="chip w-preset" data-w="50">50kg</button>
+              </div>
+            </div>
+
+            <!-- Kích thước DIM -->
+            <div class="field">
+              <div class="field-label"><span>📐 Kích thước Dài × Rộng × Cao (cm)</span></div>
+              <div class="form-3">
+                <input type="number" id="dimL" min="0" placeholder="Dài">
+                <input type="number" id="dimW" min="0" placeholder="Rộng">
+                <input type="number" id="dimH" min="0" placeholder="Cao">
+              </div>
+              <div class="dim-grid tabular" id="dimMetrics"></div>
+            </div>
+
+            <!-- COD & Tuỳ chọn -->
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>💰 Giá trị khai giá / COD (đ)</span></div>
+                <input type="number" id="codInput" min="0" step="50000" value="0">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>📅 Ngày gửi</span></div>
+                <input type="date" id="shipDate">
+              </div>
+            </div>
+
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>Giờ giao / đặt</span></div>
+                <select id="cutoffSelect">
+                  <option value="before">Trước giờ cắt (nhanh)</option>
+                  <option value="after">Sau giờ cắt (+0,5–1 ngày)</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Hình thức gửi</span></div>
+                <select id="handoverSelect">
+                  <option value="dropoff">Gửi tại bưu cục</option>
+                  <option value="pickup">Shipper lấy tận nơi</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="check-row"><input type="checkbox" id="chkCod"><span>Thu hộ <strong>COD</strong> (áp dụng phí COD J&amp;T 1% + BH 1%)</span></label>
+            <label class="check-row"><input type="checkbox" id="chkNoFly"><span><strong>Hàng cấm bay</strong> (pin, chất lỏng, nam châm...) — +2–4 ngày gói bay</span></label>
+            <label class="check-row"><input type="checkbox" id="chkPeak"><span>Mùa cao điểm / Sale sàn (+1 ngày SLA)</span></label>
+            <label class="check-row"><input type="checkbox" id="chkSkipSun" checked><span>Bỏ qua Chủ nhật &amp; Lễ cố định VN (1/1, 30/4, 1/5, 2/9)</span></label>
+            <label class="check-row"><input type="checkbox" id="chkVnpEst"><span>VNPost cộng ước tính VAT 8% + PPXD <span id="vnpPpxdTxt">24</span>%</span></label>
+            <label class="check-row"><input type="checkbox" id="chkVnpRemote"><span>VNPost cộng phụ phí vùng xa +20%</span></label>
+          </div>
+        </div>
+
+        <!-- CỘT KẾT QUẢ -->
+        <div id="resultsCol">
+          <div class="live-strip" id="liveStatusStrip"></div>
+          <div class="banner banner-red" id="noFlyBanner">
+            ⚠️ <strong>Cảnh báo hàng cấm bay:</strong> Các gói <strong>Hỏa tốc / đường bay (VHT, VCN, EMS Hỏa tốc, GHTK Bay)</strong> sẽ chuyển sang đường bộ (<strong>+2 đến +4 ngày</strong>).
+          </div>
+          <div class="banner banner-amber" id="ruralSenderBanner">
+            ℹ️ <strong>Gửi từ tuyến Xã/Ngoại thành:</strong> Viettel Post có thể thu phụ phí tuyến xã (+7.000đ ≤5kg; +500đ/0,5kg vượt). Chọn <em>Gửi tại bưu cục</em> để tối ưu chi phí và thời gian.
+          </div>
+
+          <!-- 3 Thẻ nổi bật -->
+          <div class="highlights" id="highlights"></div>
+
+          <!-- Lộ trình 5 chặng SLA -->
+          <div class="card">
+            <div class="card-header">
+              <h2>🕒 Lộ trình dự kiến (5 chặng SLA)</h2>
+              <span class="badge b-blue" id="tlCarrierName">—</span>
+            </div>
+            <div class="card-body">
+              <div class="timeline" id="timelineWrap"></div>
+            </div>
+          </div>
+
+          <!-- Biểu đồ so sánh trực quan -->
+          <div class="card">
+            <div class="card-header">
+              <h2>📊 Biểu đồ so sánh trực quan</h2>
+              <div class="segmented chart-mode-seg" id="chartModeToggle">
+                <button type="button" data-cm="price" class="active">Giá cước</button>
+                <button type="button" data-cm="sla">Thời gian (SLA)</button>
+              </div>
+            </div>
+            <div class="card-body" id="svgChartWrap"></div>
+          </div>
+
+          <!-- Thẻ so sánh nhanh từng đơn vị (kèm Chành xe) -->
+          <div class="carrier-grid" id="carrierGrid"></div>
+
+          <!-- Bảng chi tiết từng hãng -->
+          <div class="card">
+            <div class="card-header">
+              <h2>📋 Chi tiết cước từng đơn vị</h2>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <div class="chips" id="sortChips">
+                  <button type="button" class="chip active" data-sort="cheap">Rẻ nhất</button>
+                  <button type="button" class="chip" data-sort="fast">Nhanh nhất</button>
+                  <button type="button" class="chip" data-sort="bal">Cân bằng</button>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnCopyQuote">📋 Sao chép báo giá</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="t1Table"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2 ===================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong id="t2OriginTitle">📍 Gửi từ: 83 Phú Hữu, xã Phú Hòa, tỉnh An Giang</strong>
+            <div style="font-size:11.5px; color:var(--text-muted);" id="t2Context"></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnT2ChangeSender">Đổi điểm gửi</button>
+            <button type="button" class="btn btn-sm" id="btnCopyT2">📋 Sao chép bảng</button>
+            <button type="button" class="btn btn-sm" id="btnPrint">🖨️ In bảng</button>
+            <button type="button" class="btn btn-green btn-sm" id="btnExportCsv">⬇ Xuất CSV Excel</button>
+          </div>
+        </div>
+        <div class="card-body t2-toolbar">
+          <div class="t2-controls">
+            <div class="segmented t2-view-seg" id="t2ViewToggle">
+              <button type="button" data-view="compact" class="active">Gọn 1 khung (6 KV)</button>
+              <button type="button" data-view="full">Đầy đủ (34 tỉnh)</button>
+            </div>
+            <div class="segmented mode-toggle t2-mode-seg" id="modeToggleT2">
+              <button type="button" data-mode="standard" class="active">Thường</button>
+              <button type="button" data-mode="express">Hỏa tốc</button>
+              <button type="button" data-mode="both">Cả hai</button>
+            </div>
+          </div>
+          <div class="t2-filters">
+            <select id="t2ZoneFilter" class="t2-zone-sel">
+              <option value="ALL">Tất cả khu vực</option>
+              <option value="NT">Nội tỉnh</option>
+              <option value="NM">Miền Nam</option>
+              <option value="NTB">Nam TB – TN</option>
+              <option value="TB">Trung Bộ</option>
+              <option value="BTB">Bắc TB</option>
+              <option value="MB">Miền Bắc</option>
+            </select>
+            <input type="text" id="t2Search" class="t2-search-inp" placeholder="Lọc tỉnh mới / cũ...">
+          </div>
+        </div>
+        <div class="t2-scroll-hint">👈 Vuốt ngang bảng để xem hết các hãng (cột tên tỉnh được giữ cố định)</div>
+        <div class="table-wrap" id="t2TableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3 ===================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="grid-t3">
+        <!-- AutoSync Engine -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🔄 AutoSyncEngine (Tự động đồng bộ nền)</h2>
+            <label class="check-row" style="margin:0;"><input type="checkbox" id="chkAutoSync" checked><span>Bật tự động</span></label>
+          </div>
+          <div class="card-body">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="syncStatusBox"></div>
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>Chu kỳ kiểm tra nền</span></div>
+                <select id="syncInterval">
+                  <option value="0">Tắt định kỳ</option>
+                  <option value="300">5 phút</option>
+                  <option value="1800" selected>30 phút</option>
+                  <option value="3600">1 giờ</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Đếm ngược lần kiểm tra tiếp</span></div>
+                <div class="badge b-blue tabular" id="syncCountdown" style="font-size:12.5px; padding:6px 10px;">--:--</div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label"><span>URL JSON biểu giá từ xa hoặc tương đối (tuỳ chọn)</span></div>
+              <input type="text" inputmode="url" id="syncUrl" placeholder="https://example.com/tariff-latest.json hoặc ./backup/tariff-latest.json">
+              <div style="margin-top:5px;">
+                <button type="button" class="btn btn-sm" id="btnUseGhJson">🔗 Gắn ./backup/tariff-latest.json (GitHub Pages)</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSyncNow">Kiểm tra đồng bộ ngay</button>
+              <button type="button" class="btn btn-amber btn-sm" id="btnDemoChange">🧪 Mô phỏng Tự động Đổi giá (Demo)</button>
+              <button type="button" class="btn btn-sm" id="btnDownloadTariff">⬇ Tải tariff-latest.json</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">
+              Chạy tự động khi: mở trang, quay lại tab (<code>visibilitychange</code>), có mạng lại (<code>online</code>), định kỳ nền, và lưu trạng thái + <code>sendBeacon</code> (chỉ gửi tới API động) khi ẩn/đóng trang (<code>pagehide</code>).
+            </div>
+
+            <div class="zip-box">
+              <strong>🚀 Sẵn sàng đưa lên GitHub Pages (tải thẳng 1 file <code>index.html</code>)</strong>
+              <ul>
+                <li>Tải file <code>index.html</code> bên dưới rồi kéo vào thư mục gốc kho mã GitHub (chế độ Public).</li>
+                <li>Vào <strong>Settings → Pages</strong> → chọn nhánh <code>main</code>, thư mục <code>/ (root)</code> → bấm <strong>Save</strong>.</li>
+                <li>Sao lưu dữ liệu bằng các nút <strong>Xuất JSON</strong> (Tab 4 / Người gửi) hoặc <strong>Tải tariff-latest.json</strong>.</li>
+              </ul>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnDownloadIndexHtml">⬇ Tải riêng index.html</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Parser tiếng Việt -->
+        <div class="card">
+          <div class="card-header"><h2>🧠 Smart Parser (Dán thông báo đổi cước)</h2></div>
+          <div class="card-body">
+            <div class="field">
+              <div class="field-label"><span>Dán đoạn thông báo đổi PPXD của các hãng</span></div>
+              <textarea id="parserInput" rows="3" placeholder="VD: GHTK cập nhật phụ phí xăng dầu 8%, Viettel Post PPXD 10%, GHN điều chỉnh PPXD 12%, J&amp;T PPXD 11%"></textarea>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnParse">Phân tích &amp; Xem Diff</button>
+              <button type="button" class="btn btn-green btn-sm" id="btnApplyParsed" style="display:none;">Áp dụng thay đổi</button>
+            </div>
+            <div id="parserPreview" style="font-size:12px; color:var(--text-muted);"></div>
+          </div>
+        </div>
+
+        <!-- Chỉnh sửa trực tiếp PPXD & SLA -->
+        <div class="card">
+          <div class="card-header">
+            <h2>⚙️ Chỉnh sửa trực tiếp PPXD (%) &amp; SLA</h2>
+            <button type="button" class="btn btn-danger btn-sm" id="btnRestoreDefault">↺ Khôi phục mặc định</button>
+          </div>
+          <div class="card-body" id="directEditor"></div>
+        </div>
+
+        <!-- Nhật ký thay đổi & Hoàn tác -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📜 Nhật ký thay đổi &amp; Hoàn tác</h2>
+            <button type="button" class="btn btn-sm" id="btnUndo" disabled>↩ Hoàn tác 1 chạm</button>
+          </div>
+          <div class="card-body" id="logsWrap" style="max-height:300px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: CHÀNH XE (TỰ LƯU) ===================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="grid-t4">
+        <!-- FORM THÊM / SỬA CHÀNH XE -->
+        <div class="card">
+          <div class="card-header">
+            <h2 id="cxFormTitle">➕ Thêm chành xe mới</h2>
+            <span class="badge b-green">Tự lưu localStorage</span>
+          </div>
+          <div class="card-body">
+            <div class="form-err" id="cxFormErr"></div>
+            <input type="hidden" id="cxId">
+
+            <div class="field">
+              <div class="field-label"><span>Tên chành xe / nhà xe *</span></div>
+              <input type="text" id="cxName" placeholder="VD: Chành xe Tô Châu, Nhà xe Kumho...">
+            </div>
+
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>Số điện thoại / Hotline</span></div>
+                <input type="text" id="cxPhone" placeholder="VD: 1900 1234">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Loại hình tính cước</span></div>
+                <select id="cxPricingType">
+                  <option value="per_kg">Theo kg (Cơ bản + vượt kg)</option>
+                  <option value="per_pkg">Đồng giá mỗi kiện</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span>Địa chỉ bãi gửi</span></div>
+              <input type="text" id="cxStation" placeholder="VD: Bến xe / bãi Phú Hòa, Long Xuyên, An Giang">
+            </div>
+
+            <div class="form-3">
+              <div class="field">
+                <div class="field-label"><span>Cước cơ bản (đ)</span></div>
+                <input type="number" id="cxBaseFee" min="0" step="1000" value="30000">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Kg đầu bao gồm</span></div>
+                <input type="number" id="cxIncludedKg" min="0" step="0.5" value="5">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Vượt kg (đ/kg)</span></div>
+                <input type="number" id="cxPerExtraKg" min="0" step="500" value="2500">
+              </div>
+            </div>
+
+            <div class="form-3">
+              <div class="field">
+                <div class="field-label"><span>Cước tối thiểu</span></div>
+                <input type="number" id="cxMinFee" min="0" step="1000" value="25000">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>DIM quy đổi</span></div>
+                <select id="cxDimDivisor">
+                  <option value="0">Không quy đổi</option>
+                  <option value="6000">/ 6.000</option>
+                  <option value="5000" selected>/ 5.000</option>
+                  <option value="4000">/ 4.000</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Phụ phí khác (đ)</span></div>
+                <input type="number" id="cxExtraFee" min="0" step="1000" value="0">
+              </div>
+            </div>
+
+            <div class="form-2">
+              <div class="field">
+                <div class="field-label"><span>SLA tối thiểu (ngày)</span></div>
+                <input type="number" id="cxSlaMin" min="0.5" max="15" step="0.5" value="1">
+              </div>
+              <div class="field">
+                <div class="field-label"><span>SLA tối đa (ngày)</span></div>
+                <input type="number" id="cxSlaMax" min="0.5" max="20" step="0.5" value="2">
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span>Phạm vi phục vụ</span></div>
+              <div class="segmented" id="cxScopeToggle">
+                <button type="button" data-scope="all" class="active">Toàn quốc (34 tỉnh)</button>
+                <button type="button" data-scope="custom">Chọn tỉnh cụ thể</button>
+              </div>
+              <div id="cxProvincesWrap" style="display:none; margin-top:6px;">
+                <div class="chips" style="margin-bottom:4px;">
+                  <button type="button" class="chip" id="cxQuickMekong">+ Miền Nam (7)</button>
+                  <button type="button" class="chip" id="cxQuickClear">Bỏ chọn hết</button>
+                </div>
+                <div class="cx-prov-grid" id="cxProvGrid"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span>Ghi chú (giờ xe chạy, COD...)</span></div>
+              <textarea id="cxNote" rows="2" placeholder="VD: Xe chạy 2 chuyến/ngày, nhận/giao tại bãi"></textarea>
+            </div>
+
+            <label class="check-row"><input type="checkbox" id="cxEnabled" checked><span><strong>Bật hiển thị so sánh ở Tab 1</strong></span></label>
+
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" class="btn btn-green" id="btnSaveCx" style="flex:1;">💾 Lưu chành xe (Tự động)</button>
+              <button type="button" class="btn" id="btnCancelCx" style="display:none;">Hủy sửa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DANH SÁCH CHÀNH XE ĐÃ LƯU -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>🚛 Danh sách Chành xe đã lưu</h2>
+              <div style="font-size:11.5px; color:var(--text-muted);" id="cxLiveBadge"></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnExportCx">⬇ Xuất JSON</button>
+              <button type="button" class="btn btn-sm" id="btnImportCx">⬆ Nhập JSON</button>
+              <input type="file" id="inpImportCx" accept=".json,application/json" style="display:none;">
+              <button type="button" class="btn btn-danger btn-sm" id="btnResetCx">↺ Khôi phục 4 mẫu</button>
+            </div>
+          </div>
+          <div class="card-body" id="cxListWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div id="footerSender"></div>
+      <div>Biểu giá tham chiếu cuối năm 2026 — Lưu cục bộ trên trình duyệt (localStorage), hoạt động ngoại tuyến 100% không phụ thuộc CDN ngoài.</div>
+    </footer>
+  </div>
+
+  <!-- THANH XEM NHANH KẾT QUẢ (CHỈ HIỆN TRÊN ĐIỆN THOẠI KHI Ở TAB 1) -->
+  <div class="mobile-jump-bar" id="mobileJumpBar" aria-live="polite">
+    <div class="mjb-info">
+      <div class="mjb-label" id="mjbLabel">Rẻ nhất dự kiến</div>
+      <div class="mjb-val tabular" id="mjbVal">—</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="mobileJumpBtn">Xem KQ ↓</button>
+  </div>
+
+  <!-- MODAL QUẢN LÝ ĐỊA CHỈ NGƯỜI GỬI -->
+  <div class="modal-backdrop" id="senderModal" role="dialog" aria-modal="true" aria-labelledby="senderModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="senderModalTitle" style="font-size:15px; font-weight:800;">📍 Quản lý Địa chỉ Người gửi</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chips" style="margin-bottom:12px;">
+          <button type="button" class="chip active" id="mTabList">Danh sách đã lưu (<span id="mSenderCount">1</span>)</button>
+          <button type="button" class="chip" id="mTabForm">+ Thêm / Sửa địa chỉ</button>
+        </div>
+        <div id="mViewList"></div>
+        <div id="mViewForm" style="display:none;">
+          <div class="form-err" id="senderFormErr"></div>
+          <input type="hidden" id="sfId">
+          <div class="form-2">
+            <div class="field">
+              <div class="field-label"><span>Tên gợi nhớ *</span></div>
+              <input type="text" id="sfLabel" placeholder="VD: Xưởng / Kho Phú Hòa">
+            </div>
+            <div class="field">
+              <div class="field-label"><span>Tỉnh / Thành phố (34 tỉnh) *</span></div>
+              <select id="sfProvince"></select>
+            </div>
+          </div>
+          <div class="field" id="sfAgSubWrap" style="display:none;">
+            <div class="field-label"><span>Phân vùng nội tỉnh An Giang</span></div>
+            <div class="segmented" id="sfAgSubToggle">
+              <button type="button" data-ag="AG" class="active">An Giang cũ (NT1)</button>
+              <button type="button" data-ag="KG">Kiên Giang cũ (NT2)</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Địa chỉ chi tiết *</span></div>
+            <input type="text" id="sfStreet" placeholder="VD: 83 Phú Hữu, xã Phú Hòa, tỉnh An Giang">
+          </div>
+          <div class="form-2">
+            <div class="field">
+              <div class="field-label"><span>Người liên hệ (tuỳ chọn)</span></div>
+              <input type="text" id="sfName" placeholder="VD: Nguyễn Văn A">
+            </div>
+            <div class="field">
+              <div class="field-label"><span>Số điện thoại (tuỳ chọn)</span></div>
+              <input type="text" id="sfPhone" placeholder="VD: 0901234567">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Loại tuyến gửi</span></div>
+            <div class="segmented" id="sfAddrToggle">
+              <button type="button" data-xa="0">Phường / Nội thành</button>
+              <button type="button" data-xa="1" class="active">Xã / Ngoại thành</button>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="sfDefault"><span>Đặt làm <strong>địa chỉ mặc định</strong></span></label>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-green" id="btnSaveSender">💾 Lưu địa chỉ</button>
+            <button type="button" class="btn" id="btnCancelSenderForm">Hủy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnExportSenders">⬇ Xuất JSON</button>
+          <button type="button" class="btn btn-sm" id="btnImportSenders">⬆ Nhập JSON</button>
+          <input type="file" id="inpImportSenders" accept=".json,application/json" style="display:none;">
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetSenders">↺ Khôi phục mặc định</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnCloseModal2">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    try {
+      // Lưu bản HTML gốc sạch ngay khi mở trang để tải riêng file index.html
+      const PRISTINE_APP_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+      // ===================== TIỆN ÍCH CƠ BẢN =====================
+      const clone = (obj) => JSON.parse(JSON.stringify(obj));
+
+      const numOr = (val, fallback) => {
+        const n = Number(val);
+        return isFinite(n) && n >= 0 ? n : fallback;
+      };
+
+      const escHtml = (str) => String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const normVn = (str) => String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+
+      const fmtVND = (n) => {
+        if (n === null || n === undefined || !isFinite(n)) return "—";
+        return Math.round(n).toLocaleString("vi-VN") + "đ";
+      };
+
+      const fmtKg = (kg) => {
+        const n = Math.round(Number(kg || 0) * 100) / 100;
+        return String(n).replace(".", ",") + " kg";
+      };
+
+      // Lấy ngày ISO theo giờ Việt Nam (UTC+7)
+      const localIsoDate = (dateObj) => {
+        const base = dateObj ? new Date(dateObj) : new Date();
+        const vnMs = base.getTime() + (base.getTimezoneOffset() + 420) * 60000;
+        const vn = new Date(vnMs);
+        const y = vn.getFullYear();
+        const m = String(vn.getMonth() + 1).padStart(2, "0");
+        const d = String(vn.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      };
+
+      const fmtDate = (dateObj) => {
+        const dt = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        if (isNaN(dt.getTime())) return "—";
+        const d = String(dt.getDate()).padStart(2, "0");
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        return d + "/" + m;
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = String(msg || "");
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function lsGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function lsSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function copyText(text, successMsg) {
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = String(text || "");
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(successMsg || "Đã sao chép!");
+          } catch (e) {
+            showToast("Không thể sao chép tự động trên trình duyệt này.");
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(text || "")).then(
+            () => showToast(successMsg || "Đã sao chép!"),
+            fallbackCopy
+          );
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      // ===================== TẢI RIÊNG INDEX.HTML =====================
+      function exportIndexHtml() {
+        try {
+          downloadFile("index.html", PRISTINE_APP_HTML, "text/html;charset=utf-8");
+          showToast("Đã tải index.html — tải thẳng lên GitHub là chạy ngay!");
+        } catch (err) {
+          showToast("Lỗi khi tải index.html: " + (err && err.message ? err.message : err));
+        }
+      }
+
+      // ===================== STORAGE KEYS & DEFAULTS =====================
+      const LS_TARIFF = "vn_ship_clean_tariff_v1";
+      const LS_SLA = "vn_ship_clean_sla_v1";
+      const LS_SENDERS = "vn_ship_clean_senders_v1";
+      const LS_ACTIVE_SENDER = "vn_ship_clean_active_sender_v1";
+      const LS_CHANH_XE = "vn_ship_chanh_xe_v1";
+      const LS_CHANH_XE_SEED = "vn_ship_chanh_xe_seed_v2";
+      const LS_SYNC = "vn_ship_clean_sync_v1";
+      const LS_HISTORY = "vn_ship_clean_history_v1";
+      const LS_LOGS = "vn_ship_clean_logs_v1";
+      const LS_THEME = "vn_ship_clean_theme_v1";
+
+      // Đủ 34 tỉnh/thành sau sáp nhập năm 2025
+      const PROVINCES = [
+        { id: 1, name: "An Giang", oldNames: "An Giang + Kiên Giang", region: "NT", macro: "S", vnpZone: "V2", islandNote: "Phú Quốc (+7.500đ / 500đ/kg ≥15kg); Kiên Hải (+22.500đ / 1.500đ/kg ≥15kg)." },
+        { id: 2, name: "TP. Cần Thơ", oldNames: "Cần Thơ + Sóc Trăng + Hậu Giang", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 3, name: "Cà Mau", oldNames: "Cà Mau + Bạc Liêu", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 4, name: "Đồng Tháp", oldNames: "Đồng Tháp + Tiền Giang", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 5, name: "Vĩnh Long", oldNames: "Vĩnh Long + Bến Tre + Trà Vinh", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 6, name: "Tây Ninh", oldNames: "Tây Ninh + Long An", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 7, name: "Đồng Nai", oldNames: "Đồng Nai + Bình Phước", region: "NM", macro: "S", vnpZone: "V2" },
+        { id: 8, name: "TP. Hồ Chí Minh", oldNames: "TP.HCM + Bình Dương + BR-VT", region: "NM", macro: "S", vnpZone: "V2", islandNote: "Côn Đảo (+7.500đ / 500đ/kg ≥15kg)." },
+        { id: 9, name: "Lâm Đồng", oldNames: "Lâm Đồng + Đắk Nông + Bình Thuận", region: "NTB", macro: "C", vnpZone: "V2" },
+        { id: 10, name: "Khánh Hòa", oldNames: "Khánh Hòa + Ninh Thuận", region: "NTB", macro: "C", vnpZone: "V2", islandNote: "Trường Sa (+7.500đ / 500đ/kg ≥15kg)." },
+        { id: 11, name: "Đắk Lắk", oldNames: "Đắk Lắk + Phú Yên", region: "TB", macro: "C", vnpZone: "V3" },
+        { id: 12, name: "Gia Lai", oldNames: "Gia Lai + Bình Định", region: "TB", macro: "C", vnpZone: "V3" },
+        { id: 13, name: "Quảng Ngãi", oldNames: "Quảng Ngãi + Kon Tum", region: "TB", macro: "C", vnpZone: "V3", islandNote: "Lý Sơn (+15.000đ / 1.000đ/kg ≥15kg)." },
+        { id: 14, name: "TP. Đà Nẵng", oldNames: "Đà Nẵng + Quảng Nam", region: "TB", macro: "C", vnpZone: "V3", islandNote: "Hoàng Sa (+7.500đ / 500đ/kg ≥15kg)." },
+        { id: 15, name: "TP. Huế", oldNames: "giữ nguyên", region: "TB", macro: "C", vnpZone: "V3" },
+        { id: 16, name: "Quảng Trị", oldNames: "Quảng Trị + Quảng Bình", region: "TB", macro: "C", vnpZone: "V3", islandNote: "Cồn Cỏ (+7.500đ / 500đ/kg ≥15kg)." },
+        { id: 17, name: "Hà Tĩnh", oldNames: "giữ nguyên", region: "BTB", macro: "C", vnpZone: "V1" },
+        { id: 18, name: "Nghệ An", oldNames: "giữ nguyên", region: "BTB", macro: "C", vnpZone: "V1" },
+        { id: 19, name: "Thanh Hóa", oldNames: "giữ nguyên", region: "BTB", macro: "C", vnpZone: "V1" },
+        { id: 20, name: "Ninh Bình", oldNames: "Ninh Bình + Hà Nam + Nam Định", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 21, name: "Hưng Yên", oldNames: "Hưng Yên + Thái Bình", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 22, name: "TP. Hà Nội", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 23, name: "Bắc Ninh", oldNames: "Bắc Ninh + Bắc Giang", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 24, name: "TP. Hải Phòng", oldNames: "Hải Phòng + Hải Dương", region: "MB", macro: "N", vnpZone: "V1", islandNote: "Cát Hải (+15.000đ); Bạch Long Vĩ (+7.500đ)." },
+        { id: 25, name: "Quảng Ninh", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1", islandNote: "Cô Tô, Vân Đồn (+15.000đ / 1.000đ/kg ≥15kg)." },
+        { id: 26, name: "Phú Thọ", oldNames: "Phú Thọ + Vĩnh Phúc + Hòa Bình", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 27, name: "Thái Nguyên", oldNames: "Thái Nguyên + Bắc Kạn", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 28, name: "Lạng Sơn", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 29, name: "Cao Bằng", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 30, name: "Tuyên Quang", oldNames: "Tuyên Quang + Hà Giang", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 31, name: "Lào Cai", oldNames: "Lào Cai + Yên Bái", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 32, name: "Sơn La", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 33, name: "Điện Biên", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" },
+        { id: 34, name: "Lai Châu", oldNames: "giữ nguyên", region: "MB", macro: "N", vnpZone: "V1" }
+      ];
+
+      const QUICK_ZONES = [
+        { code: "NT", label: "Nội tỉnh (1)", repId: 1 },
+        { code: "NM", label: "Miền Nam (7)", repId: 8 },
+        { code: "NTB", label: "Nam TB–TN (2)", repId: 9 },
+        { code: "TB", label: "Trung Bộ (6)", repId: 14 },
+        { code: "BTB", label: "Bắc TB (3)", repId: 18 },
+        { code: "MB", label: "Miền Bắc (15)", repId: 22 }
+      ];
+
+      // Biểu giá chuẩn tham chiếu cuối 2026
+      const DEFAULT_TARIFF = {
+        version: "2026.12.31",
+        updatedAt: "2026-12-31",
+        ghtkExp: { ppxd: 5 },
+        ghtkBbs: { ppxd: 5 },
+        vtp: { ppxd: 7 },
+        vnpost: { ppxd: 24 },
+        jt: { ppxd: 10 },
+        ghn: { ppxd: 10 },
+        spx: { ppxd: 0 },
+        vht: { ppxd: 7 },
+        vcn: { ppxd: 7 },
+        emsHt: { ppxd: 15 },
+        ghtkFast: { ppxd: 5 }
+      };
+
+      const DEFAULT_SLA_CFG = {
+        ruralExtra: 0.5,
+        peakExtra: 1
+      };
+
+      const DEFAULT_SENDERS = [
+        {
+          id: "s_default_ag",
+          label: "Điểm gửi Phú Hòa (Mặc định)",
+          street: "83 Phú Hữu, xã Phú Hòa",
+          provinceId: 1,
+          agSub: "AG",
+          isXa: true,
+          fullName: "",
+          phone: "",
+          isDefault: true
+        }
+      ];
+
+      const DEFAULT_CHANH_XE = [
+        {
+          id: "cx_to_chau",
+          name: "Chành xe Tô Châu",
+          phone: "0797 067 168",
+          station: "146 Hùng Vương, Long Xuyên, An Giang (7:00–20:00)",
+          pricingType: "per_kg",
+          baseFee: 30000,
+          includedKg: 5,
+          perExtraKg: 2500,
+          minFee: 25000,
+          dimDivisor: 5000,
+          extraFee: 0,
+          slaMin: 1,
+          slaMax: 2,
+          scope: "custom",
+          provinceIds: [1, 2, 3, 4, 5, 6, 7, 8],
+          note: "Chuyên tuyến miền Tây – TP.HCM (giá tham khảo, gọi xác nhận trước khi gửi).",
+          enabled: true
+        },
+        {
+          id: "cx_futa",
+          name: "Phương Trang (FUTA Express)",
+          phone: "1900 6767",
+          station: "Bến xe Long Xuyên / Trạm An Giang",
+          pricingType: "per_kg",
+          baseFee: 35000,
+          includedKg: 5,
+          perExtraKg: 3000,
+          minFee: 30000,
+          dimDivisor: 5000,
+          extraFee: 0,
+          slaMin: 1,
+          slaMax: 2,
+          scope: "all",
+          provinceIds: [],
+          note: "Gửi kèm xe khách/tải liên tỉnh, nhận & giao tại văn phòng FUTA.",
+          enabled: true
+        },
+        {
+          id: "cx_gia_phuoc",
+          name: "Chành xe Gia Phước",
+          phone: "0932 832 322 / 0859 397 288",
+          station: "282/14 Ấp Thanh Niên, Phú Hòa & 20A Lý Thái Tổ, LX",
+          pricingType: "per_kg",
+          baseFee: 30000,
+          includedKg: 5,
+          perExtraKg: 2500,
+          minFee: 25000,
+          dimDivisor: 5000,
+          extraFee: 0,
+          slaMin: 1,
+          slaMax: 2,
+          scope: "custom",
+          provinceIds: [1, 2, 3, 4, 5, 6, 7, 8],
+          note: "Gần điểm gửi Phú Hòa nhất (~3 km); 52 chi nhánh miền Tây, Phú Quốc, TP.HCM, Bình Dương, Đồng Nai.",
+          enabled: true
+        },
+        {
+          id: "cx_ngoc_linh",
+          name: "Chành xe Ngọc Linh",
+          phone: "0939 466 922",
+          station: "35 Lê Văn Hưu, Long Xuyên, An Giang (Mở 24/24)",
+          pricingType: "per_kg",
+          baseFee: 30000,
+          includedKg: 5,
+          perExtraKg: 2500,
+          minFee: 25000,
+          dimDivisor: 5000,
+          extraFee: 0,
+          slaMin: 1,
+          slaMax: 2,
+          scope: "custom",
+          provinceIds: [1, 2, 3, 4, 5, 6, 7, 8],
+          note: "Nhận hàng linh hoạt 24/24 ngoài giờ hành chính; gọi xác nhận cước trước khi gửi.",
+          enabled: true
+        }
+      ];
+
+      function validateTariff(t) {
+        if (!t || typeof t !== "object") return false;
+        const req = ["ghtkExp", "ghtkBbs", "vtp", "vnpost", "jt", "ghn", "vht", "vcn", "ghtkFast"];
+        for (let i = 0; i < req.length; i++) {
+          const sec = t[req[i]];
+          if (!sec || typeof sec !== "object") return false;
+          const v = Number(sec.ppxd);
+          if (!isFinite(v) || v < 0 || v > 60) return false;
+        }
+        return true;
+      }
+
+      // Hợp nhất dữ liệu bền vững từ localStorage với mặc định an toàn
+      const savedTariff = lsGet(LS_TARIFF, null);
+      const mergedTariff = Object.assign(clone(DEFAULT_TARIFF), validateTariff(savedTariff) ? savedTariff : {});
+      if (!mergedTariff.spx || typeof mergedTariff.spx !== "object") mergedTariff.spx = { ppxd: 0 };
+      if (!mergedTariff.emsHt || typeof mergedTariff.emsHt !== "object") mergedTariff.emsHt = { ppxd: 15 };
+
+      const savedSla = lsGet(LS_SLA, null);
+      const mergedSla = Object.assign(clone(DEFAULT_SLA_CFG), (savedSla && typeof savedSla === "object") ? savedSla : {});
+
+      let initSenders = lsGet(LS_SENDERS, null);
+      if (!Array.isArray(initSenders) || !initSenders.length) initSenders = clone(DEFAULT_SENDERS);
+      let initActiveSender = lsGet(LS_ACTIVE_SENDER, "");
+      if (!initSenders.some((s) => s && s.id === initActiveSender)) {
+        initActiveSender = (initSenders.find((s) => s.isDefault) || initSenders[0]).id;
+      }
+
+      let initChanhXe = lsGet(LS_CHANH_XE, null);
+      if (!Array.isArray(initChanhXe)) {
+        initChanhXe = clone(DEFAULT_CHANH_XE);
+        lsSet(LS_CHANH_XE, initChanhXe);
+        lsSet(LS_CHANH_XE_SEED, true);
+      } else if (!lsGet(LS_CHANH_XE_SEED, false)) {
+        // Bổ sung 1 lần Gia Phước & Ngọc Linh cho người dùng cũ mà không ghi đè dữ liệu riêng
+        ["cx_gia_phuoc", "cx_ngoc_linh"].forEach((sid) => {
+          const sample = DEFAULT_CHANH_XE.find((x) => x.id === sid);
+          if (sample && !initChanhXe.some((x) => x && x.id === sid)) {
+            initChanhXe.push(clone(sample));
+          }
+        });
+        lsSet(LS_CHANH_XE, initChanhXe);
+        lsSet(LS_CHANH_XE_SEED, true);
+      }
+
+      const savedSync = lsGet(LS_SYNC, null);
+      const initSync = Object.assign(
+        {
+          autoSync: true,
+          intervalSec: 1800,
+          url: "",
+          status: "ok",
+          lastCheckAt: 0,
+          lastMsg: "Sẵn sàng (dữ liệu nội bộ 2026.12)"
+        },
+        (savedSync && typeof savedSync === "object") ? savedSync : {}
+      );
+
+      const savedHistory = lsGet(LS_HISTORY, []);
+      const savedLogs = lsGet(LS_LOGS, []);
+
+      // ===================== STATE TRUNG TÂM =====================
+      const state = {
+        tariff: mergedTariff,
+        slaCfg: mergedSla,
+        senders: initSenders,
+        activeSenderId: initActiveSender,
+        chanhXe: initChanhXe,
+        sync: initSync,
+        history: Array.isArray(savedHistory) ? savedHistory : [],
+        logs: Array.isArray(savedLogs) ? savedLogs : [],
+
+        provinceId: 8,
+        destAgSub: "AG",
+        provSearch: "",
+        showAllProvs: false,
+        addrType: "P",
+        island: 0,
+        shippingMode: "standard",
+        weight: 1,
+        dimL: 0,
+        dimW: 0,
+        dimH: 0,
+        codVal: 0,
+        shipDate: localIsoDate(),
+        cutoff: "before",
+        handover: "dropoff",
+        isCod: false,
+        noFly: false,
+        peak: false,
+        skipSun: true,
+        vnpEst: false,
+        vnpRemote: false,
+        chartMode: "price",
+        sortMode: "cheap",
+
+        t2View: "compact",
+        t2ZoneFilter: "ALL",
+        t2Search: "",
+
+        pendingParsed: null,
+        sfAgSub: "AG",
+        sfIsXa: true,
+        cxScope: "all"
+      };
+
+      // ===================== HELPERS ĐỊNH TUYẾN & THEME =====================
+      function getProvince(id) {
+        const num = Number(id);
+        return PROVINCES.find((p) => p.id === num) || PROVINCES[0];
+      }
+
+      function getActiveSender() {
+        const found = state.senders.find((s) => s && s.id === state.activeSenderId);
+        return found || state.senders[0] || DEFAULT_SENDERS[0];
+      }
+
+      function applyTheme(isDark) {
+        document.body.classList.toggle("dark", Boolean(isDark));
+        const btn = document.getElementById("btnTheme");
+        if (btn) btn.textContent = isDark ? "☀️ Giao diện sáng" : "🌙 Giao diện tối";
+      }
+      applyTheme(Boolean(lsGet(LS_THEME, false)));
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === tabId);
+        });
+        document.body.classList.toggle("on-tab1", tabId === "tab1");
+        if (tabId === "tab2") renderTab2();
+        if (tabId === "tab3") renderTab3();
+        if (tabId === "tab4") renderTab4();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function getRouteInfo(originProv, originAgSub, originIsXa, destProv, destAgSub, destIsXa) {
+        const op = originProv || PROVINCES[0];
+        const dp = destProv || PROVINCES[7];
+        const isHubOrigin = op.id === 8 || op.id === 22;
+        const specialSet = new Set([8, 14, 22]);
+        const isSpecialTrunk = op.id !== dp.id && specialSet.has(op.id) && specialSet.has(dp.id);
+        const hasRural = Boolean(originIsXa) || Boolean(destIsXa);
+
+        if (op.id === dp.id) {
+          const vnpZone = (op.id === 1 && originAgSub !== destAgSub) ? "NT2" : "NT1";
+          return { code: "NT", label: "Nội tỉnh", vnpZone, isHubOrigin, isSpecialTrunk, hasRural };
+        }
+
+        let code = "LM";
+        let label = "Liên miền";
+        if (op.macro === dp.macro) {
+          code = "NM";
+          label = "Nội miền";
+        } else if (op.macro === "C" || dp.macro === "C") {
+          code = "CM";
+          label = "Cận miền";
+        }
+
+        let vnpZone = "V1";
+        if (op.vnpZone === dp.vnpZone) {
+          vnpZone = "V2";
+        } else if (op.vnpZone === "V3" || dp.vnpZone === "V3") {
+          vnpZone = "V3";
+        } else {
+          vnpZone = "V1";
+        }
+
+        return { code, label, vnpZone, isHubOrigin, isSpecialTrunk, hasRural };
+      }
+
+      function buildProvinceOptgroups(filteredList, routeOrigin) {
+        const src = Array.isArray(filteredList) ? filteredList : PROVINCES;
+        if (!src.length) {
+          return '<option value="" disabled>Không tìm thấy tỉnh/thành phù hợp</option>';
+        }
+        return QUICK_ZONES.map((z) => {
+          const items = src.filter((p) => p.region === z.code);
+          if (!items.length) return "";
+          return '<optgroup label="' + escHtml(z.label) + '">' +
+            items.map((p) => {
+              let suffix = "";
+              if (routeOrigin) {
+                const rt = getRouteInfo(routeOrigin.op, routeOrigin.agSub, routeOrigin.isXa, p, state.destAgSub, state.addrType === "X");
+                suffix = " — " + rt.label;
+              }
+              return '<option value="' + p.id + '">' + p.id + ". " + escHtml(p.name) + " (" + escHtml(p.oldNames) + ")" + escHtml(suffix) + "</option>";
+            }).join("") +
+            "</optgroup>";
+        }).join("");
+      }
+
+      // ===================== TÍNH THỜI GIAN GIAO HÀNG (SLA) =====================
+      const FIXED_VN_HOLIDAYS = new Set(["1-1", "30-4", "1-5", "2-9"]);
+
+      function addBusinessDays(startIso, daysToAdd) {
+        const parts = String(startIso || localIsoDate()).split("-").map(Number);
+        const dt = new Date(parts[0] || 2027, (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0);
+        const steps = Math.max(0, Math.ceil(Number(daysToAdd) || 0));
+        let added = 0;
+        let guard = 0;
+        while (added < steps && guard < 60) {
+          dt.setDate(dt.getDate() + 1);
+          guard += 1;
+          if (state.skipSun) {
+            const key = dt.getDate() + "-" + (dt.getMonth() + 1);
+            if (dt.getDay() === 0 || FIXED_VN_HOLIDAYS.has(key)) continue;
+          }
+          added += 1;
+        }
+        return dt;
+      }
+
+      function calcSla(baseMin, baseMax, mode, route) {
+        const origin = getActiveSender();
+        let minD = Number(baseMin) || 1;
+        let maxD = Math.max(minD, Number(baseMax) || minD);
+
+        if (state.cutoff === "after") {
+          minD += 0.5;
+          maxD += 1;
+        }
+        if (state.handover === "pickup" && origin.isXa) {
+          minD += 0.5;
+          maxD += 0.5;
+        }
+        if (state.addrType === "X") {
+          const ex = numOr(state.slaCfg.ruralExtra, 0.5);
+          minD += ex;
+          maxD += ex;
+        }
+        if (state.peak) {
+          const pk = numOr(state.slaCfg.peakExtra, 1);
+          minD += pk;
+          maxD += pk;
+        }
+        if (state.noFly && mode === "express") {
+          minD += 2;
+          maxD += 4;
+        }
+        if (Number(state.island) > 0) {
+          minD += 1;
+          maxD += 2;
+        }
+
+        const rMin = Math.round(minD * 2) / 2;
+        const rMax = Math.max(rMin, Math.round(maxD * 2) / 2);
+        const avg = (rMin + rMax) / 2;
+        const daysTxt = rMin === rMax
+          ? String(rMin).replace(".", ",") + " ngày"
+          : String(rMin).replace(".", ",") + "–" + String(rMax).replace(".", ",") + " ngày";
+        const d1 = fmtDate(addBusinessDays(state.shipDate, rMin));
+        const d2 = fmtDate(addBusinessDays(state.shipDate, rMax));
+        const dateTxt = d1 === d2 ? d1 : d1 + " – " + d2;
+
+        return { min: rMin, max: rMax, avg, daysTxt, dateTxt };
+      }
+
+      function islandFee(billKg) {
+        const lv = Number(state.island) || 0;
+        if (lv === 0) return 0;
+        const unit = lv === 1 ? 500 : (lv === 2 ? 1000 : 1500);
+        return billKg >= 15 ? Math.ceil(billKg) * unit : unit * 15;
+      }
+
+      // ===================== ĐỘNG CƠ TÍNH CƯỚC TẤT CẢ ĐƠN VỊ =====================
+      function calcAll(destId) {
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        const dp = getProvince(destId);
+        const isDestXa = state.addrType === "X";
+        const route = getRouteInfo(op, origin.agSub, origin.isXa, dp, state.destAgSub, isDestXa);
+        const rc = route.code;
+
+        const actual = Math.max(1, Number(state.weight) || 1);
+        const dimL = Math.max(0, Number(state.dimL) || 0);
+        const dimW = Math.max(0, Number(state.dimW) || 0);
+        const dimH = Math.max(0, Number(state.dimH) || 0);
+        const dimVol = dimL * dimW * dimH;
+        const maxSide = Math.max(dimL, dimW, dimH);
+        const sumSides = dimL + dimW + dimH;
+
+        const dim6 = dimVol > 0 ? dimVol / 6000 : 0;
+        const dim5 = dimVol > 0 ? dimVol / 5000 : 0;
+        const dim4 = dimVol > 0 ? dimVol / 4000 : 0;
+        const vtpDimExempt = dimVol > 0 && sumSides < 100;
+
+        const bill6 = Math.max(actual, dim6);
+        const bill5 = Math.max(actual, dim5);
+        const bill5Vtp = vtpDimExempt ? actual : bill5;
+        const bill4 = Math.max(actual, dim4);
+
+        const ceilHalf = (kg) => Math.ceil(kg * 2) / 2;
+        const extraHalfSteps = (kg, baseKg) => Math.max(0, Math.round((ceilHalf(kg) - baseKg) * 2));
+        const isl = (kg) => islandFee(kg);
+        const t = state.tariff;
+        const all = [];
+
+        // Mốc SLA cơ sở theo phân tuyến
+        const slaStdMap = {
+          NT: [1, 1.5],
+          NM: [1.5, 2.5],
+          CM: [2.5, 4],
+          LM: [3.5, 5]
+        };
+        const slaExpMap = {
+          NT: [0.5, 1],
+          NM: [1, 1.5],
+          CM: [1.5, 2],
+          LM: [1.5, 2.5]
+        };
+        const stdBase = slaStdMap[rc] || [2, 3];
+        const expBase = slaExpMap[rc] || [1, 2];
+
+        // 1. GHTK Express
+        {
+          let base = 0;
+          if (rc === "NT") {
+            const first = route.isHubOrigin && !isDestXa ? 22000 : 30000;
+            base = first + extraHalfSteps(bill6, 3) * 2500;
+          } else if (rc === "NM") {
+            base = (isDestXa ? 35000 : 30000) + extraHalfSteps(bill6, 0.5) * 2500;
+          } else if (rc === "CM") {
+            base = (isDestXa ? 37000 : 30000) + extraHalfSteps(bill6, 0.5) * 5000;
+          } else {
+            const hubPair = route.isSpecialTrunk && !isDestXa ? 30000 : (isDestXa ? 40000 : 32000);
+            base = hubPair + extraHalfSteps(bill6, 0.5) * 5000;
+          }
+          const ppxd = Math.round(base * (Number(t.ghtkExp.ppxd) / 100));
+          const ins = state.codVal > 1000000 ? Math.round(state.codVal * 0.005) : 0;
+          const extra = ins + isl(bill6);
+          const eligible = bill6 <= 20;
+          all.push({
+            id: "ghtk_exp",
+            name: "GHTK Express",
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 20kg (chuyển BBS)",
+            billKg: bill6,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "Đã VAT & PPXD " + t.ghtkExp.ppxd + "% • DIM /6.000 • Hoàn NT 5k / LT 50%",
+            sla: calcSla(stdBase[0], stdBase[1], "standard", route)
+          });
+        }
+
+        // 2. GHTK BBS (Hàng nặng 20–100kg+)
+        {
+          const bbsBill = Math.max(20, Math.ceil(bill4));
+          const over20 = Math.max(0, bbsBill - 20);
+          const tier1 = Math.min(30, over20);
+          const tier2 = Math.max(0, over20 - 30);
+          const baseMap = { NT: 90000, NM: 125000, CM: 180000, LM: 220000 };
+          const r1Map = { NT: 4000, NM: 4000, CM: 8000, LM: 10000 };
+          const r2Map = { NT: 2500, NM: 3500, CM: 7000, LM: 8000 };
+          const base = baseMap[rc] + tier1 * r1Map[rc] + tier2 * r2Map[rc];
+          const ppxd = Math.round(base * (Number(t.ghtkBbs.ppxd) / 100));
+          const ins = state.codVal > 1000000 ? Math.round(state.codVal * 0.005) : 0;
+          const extra = ins + isl(bbsBill);
+          all.push({
+            id: "ghtk_bbs",
+            name: "GHTK BBS (Hàng nặng)",
+            mode: "standard",
+            isChanhXe: false,
+            eligible: true,
+            reason: "",
+            billKg: bbsBill,
+            base,
+            ppxd,
+            extra,
+            total: base + ppxd + extra,
+            note: (bill4 < 20 ? "Tính tối thiểu 20kg • " : "") + "PPXD " + t.ghtkBbs.ppxd + "% • DIM /4.000 • Hoàn 100%",
+            sla: calcSla(stdBase[0] + 0.5, stdBase[1] + 1, "standard", route)
+          });
+        }
+
+        // 3. Viettel Post Tiết kiệm
+        {
+          let base = 0;
+          if (rc === "NT") {
+            base = 16500 + extraHalfSteps(bill5Vtp, 3) * 2500;
+          } else if (rc === "NM") {
+            base = 30000 + extraHalfSteps(bill5Vtp, 0.5) * 3000;
+          } else {
+            base = 32000 + extraHalfSteps(bill5Vtp, 0.5) * 5000;
+          }
+          const ppxd = Math.round(base * (Number(t.vtp.ppxd) / 100));
+          const ruralSur = route.hasRural ? 7000 + extraHalfSteps(bill5Vtp, 5) * 500 : 0;
+          const extra = ruralSur + isl(bill5Vtp);
+          const eligible = bill5Vtp <= 30;
+          all.push({
+            id: "vtp_vtk",
+            name: "Viettel Post Tiết kiệm",
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 30kg (dùng VTP Hàng nặng)",
+            billKg: bill5Vtp,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "PPXD " + t.vtp.ppxd + "%" + (ruralSur ? " • Gồm phụ phí xã +" + fmtVND(ruralSur) : "") + (bill5Vtp >= 15 ? " • Nên xem thêm VTP Hàng nặng" : ""),
+            sla: calcSla(stdBase[0] + 0.5, stdBase[1] + 0.5, "standard", route)
+          });
+        }
+
+        // 4. VNPost Tiêu chuẩn
+        {
+          const z = route.vnpZone;
+          let base = 0;
+          const w = ceilHalf(bill5);
+          const calcVnp = (p05, p1, p2, perKg) => {
+            if (w <= 0.5) return p05;
+            if (w <= 1) return p1;
+            if (w <= 2) return p1 + Math.round((w - 1) * (p2 - p1));
+            return p2 + Math.ceil(bill5 - 2) * perKg;
+          };
+          if (z === "NT1") base = calcVnp(11000, 14800, 21400, 2900);
+          else if (z === "NT2") base = calcVnp(13300, 22300, 30200, 3400);
+          else if (z === "V2") base = calcVnp(14000, 23500, 31800, 3600);
+          else if (z === "V3") base = calcVnp(15500, 25000, 32500, 4900);
+          else base = calcVnp(17000, 26000, 33500, 6000);
+
+          const ppxd = state.vnpEst ? Math.round(base * (Number(t.vnpost.ppxd) / 100)) : 0;
+          const vat = state.vnpEst ? Math.round((base + ppxd) * 0.08) : 0;
+          const remote = state.vnpRemote ? Math.round(base * 0.2) : 0;
+          const extra = vat + remote + isl(bill5);
+          const eligible = bill5 <= 30;
+          all.push({
+            id: "vnpost",
+            name: "VNPost Tiêu chuẩn (" + z + ")",
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 30kg",
+            billKg: bill5,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: state.vnpEst ? "Đã ước tính PPXD " + t.vnpost.ppxd + "% + VAT 8%" : "Cước gốc (chưa VAT, PPXD & vùng xa)",
+            sla: calcSla(stdBase[0] + 0.5, stdBase[1] + 1, "standard", route)
+          });
+        }
+
+        // 5. J&T Express
+        {
+          let base = 0;
+          if (rc === "NT") {
+            base = (isDestXa ? 25500 : 22000) + extraHalfSteps(bill6, 2) * (isDestXa ? 7000 : 6000);
+          } else if (rc === "NM") {
+            const first = isDestXa ? 32500 : 28000;
+            const s1 = extraHalfSteps(Math.min(2, bill6), 0.5) * 4000;
+            const s2 = extraHalfSteps(bill6, 2) * (isDestXa ? 7000 : 6000);
+            base = first + s1 + s2;
+          } else if (rc === "CM") {
+            const first = isDestXa ? 34500 : 30000;
+            const s1 = extraHalfSteps(Math.min(2, bill6), 0.5) * 5000;
+            const s2 = extraHalfSteps(bill6, 2) * (isDestXa ? 10000 : 8000);
+            base = first + s1 + s2;
+          } else {
+            const first = isDestXa ? 36000 : 31000;
+            const s1 = extraHalfSteps(Math.min(2, bill6), 0.5) * 6000;
+            const s2 = extraHalfSteps(bill6, 2) * (isDestXa ? 14000 : 12000);
+            base = first + s1 + s2;
+          }
+          const ppxd = Math.round(base * (Number(t.jt.ppxd) / 100));
+          const codFee = (state.isCod && state.codVal > 0) ? Math.round(state.codVal * 0.02) : 0;
+          const extra = codFee + isl(bill6);
+          const eligible = bill6 <= 50;
+          all.push({
+            id: "jt",
+            name: "J&T Express",
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 50kg (xem J&T Cargo)",
+            billKg: bill6,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "Đã VAT & PPXD " + t.jt.ppxd + "%" + (codFee ? " • COD+BH 2%" : "") + " • DIM /6.000",
+            sla: calcSla(stdBase[0], stdBase[1], "standard", route)
+          });
+        }
+
+        // 6. GHN Express (≤20kg) & Hàng nặng (>20–50kg)
+        {
+          let base = 0;
+          let label = "GHN Express";
+          const eligible = bill5 <= 50;
+          if (bill5 <= 20) {
+            if (rc === "NT") {
+              base = 15500 + extraHalfSteps(bill5, 3) * 2500;
+            } else if (rc === "NM") {
+              const s1 = extraHalfSteps(Math.min(4, bill5), 2) * 3500;
+              const s2 = extraHalfSteps(bill5, 4) * 4000;
+              base = 18000 + s1 + s2;
+            } else {
+              base = 29000 + extraHalfSteps(bill5, 0.5) * 5000;
+            }
+          } else {
+            label = "GHN Hàng nặng";
+            const over20 = Math.max(0, Math.ceil(bill5) - 20);
+            if (rc === "NT") base = 80000 + over20 * 3500;
+            else if (rc === "NM") base = 110000 + over20 * 4500;
+            else base = 150000 + over20 * 6500;
+          }
+          const ppxd = Math.round(base * (Number(t.ghn.ppxd) / 100));
+          const ins = state.codVal > 1000000 ? Math.round(state.codVal * 0.005) : 0;
+          const extra = ins + isl(bill5);
+          all.push({
+            id: "ghn",
+            name: label,
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 50kg",
+            billKg: bill5,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "PPXD " + t.ghn.ppxd + "% • DIM /5.000 • Miễn hoàn" + (bill5 > 20 && rc !== "NT" ? " (xác nhận thêm app GHN)" : ""),
+            sla: calcSla(stdBase[0], stdBase[1], "standard", route)
+          });
+        }
+
+        // 7. SPX Express (<17kg, mỗi cạnh ≤60cm)
+        {
+          const overWeight = bill6 >= 17;
+          const overSide = maxSide > 60;
+          const eligible = !overWeight && !overSide;
+          let base = 0;
+          if (rc === "NT") {
+            if (bill6 <= 1) base = 14000;
+            else if (bill6 <= 6) base = 14000 + Math.ceil(bill6 - 1) * 3000;
+            else if (bill6 <= 10) base = 32000;
+            else base = 32000 + Math.ceil(bill6 - 10) * 3000;
+          } else if (route.isSpecialTrunk && bill6 > 1 && bill6 <= 3) {
+            base = 21000;
+          } else {
+            if (bill6 <= 1) base = 21000;
+            else if (bill6 <= 6) base = 21000 + Math.ceil(bill6 - 1) * 3000;
+            else if (bill6 <= 10) base = 32000;
+            else base = 32000 + Math.ceil(bill6 - 10) * 4000;
+          }
+          const ppxd = Math.round(base * (Number((t.spx && t.spx.ppxd) || 0) / 100));
+          const codSur = state.codVal >= 3000000 ? 25000 : 0;
+          const extra = codSur + isl(bill6);
+          all.push({
+            id: "spx",
+            name: "SPX Hàng nặng/Express",
+            mode: "standard",
+            isChanhXe: false,
+            eligible,
+            reason: overWeight ? "Giới hạn dưới 17kg" : (overSide ? "Cạnh vượt 60cm" : ""),
+            billKg: bill6,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "Đã gộp thuế phí • Tối đa <17kg, cạnh ≤60cm" + (codSur ? " • Phụ thu ≥3tr +25k" : ""),
+            sla: calcSla(stdBase[0], stdBase[1], "standard", route)
+          });
+        }
+
+        // 8. Viettel Post Hỏa tốc (VHT)
+        {
+          let base = 0;
+          if (rc === "NT") base = 35000 + Math.max(0, Math.ceil(bill5Vtp - 2)) * 6000;
+          else if (rc === "NM") base = 55000 + extraHalfSteps(bill5Vtp, 0.5) * 12000;
+          else if (rc === "CM") base = 68000 + extraHalfSteps(bill5Vtp, 0.5) * 18000;
+          else base = 78000 + extraHalfSteps(bill5Vtp, 0.5) * 22000;
+          const ppxd = Math.round(base * (Number(t.vht.ppxd) / 100));
+          const extra = isl(bill5Vtp);
+          const eligible = bill5Vtp <= 30;
+          all.push({
+            id: "vht",
+            name: "Viettel Post Hỏa tốc (VHT)",
+            mode: "express",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 30kg",
+            billKg: bill5Vtp,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "Đường bay ưu tiên • PPXD " + t.vht.ppxd + "%" + (state.noFly ? " • Cấm bay → đường bộ" : ""),
+            sla: calcSla(expBase[0], expBase[1], "express", route)
+          });
+        }
+
+        // 9. Viettel Post Chuyển phát nhanh (VCN)
+        {
+          let base = 0;
+          if (rc === "NT") base = 17000 + extraHalfSteps(bill5Vtp, 0.5) * 2500;
+          else if (rc === "NM") base = 31000 + extraHalfSteps(bill5Vtp, 0.5) * 5000;
+          else if (rc === "CM") base = 37000 + extraHalfSteps(bill5Vtp, 0.5) * 9000;
+          else base = 38000 + extraHalfSteps(bill5Vtp, 0.5) * 12500;
+          const ppxd = Math.round(base * (Number(t.vcn.ppxd) / 100));
+          const extra = isl(bill5Vtp);
+          const eligible = bill5Vtp <= 30;
+          all.push({
+            id: "vcn",
+            name: "Viettel Post Nhanh (VCN)",
+            mode: "express",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 30kg",
+            billKg: bill5Vtp,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "PPXD " + t.vcn.ppxd + "% • DIM /5.000",
+            sla: calcSla(expBase[0] + 0.5, expBase[1] + 0.5, "express", route)
+          });
+        }
+
+        // 10. EMS Hỏa tốc
+        {
+          let base = 0;
+          if (rc === "NT") base = 38000 + Math.max(0, Math.ceil(bill5 - 1)) * 7000;
+          else if (rc === "NM") base = 58000 + extraHalfSteps(bill5, 0.5) * 13000;
+          else if (rc === "CM") base = 72000 + extraHalfSteps(bill5, 0.5) * 19000;
+          else base = 85000 + extraHalfSteps(bill5, 0.5) * 24000;
+          const emsPpxd = Number((t.emsHt && t.emsHt.ppxd !== undefined) ? t.emsHt.ppxd : 15);
+          const ppxd = Math.round(base * (emsPpxd / 100));
+          const extra = isl(bill5);
+          const eligible = bill5 <= 30;
+          all.push({
+            id: "ems_ht",
+            name: "EMS Hỏa tốc",
+            mode: "express",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 30kg",
+            billKg: bill5,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "PPXD ước tính " + emsPpxd + "%" + (state.noFly ? " • Cấm bay → đường bộ" : ""),
+            sla: calcSla(expBase[0], expBase[1], "express", route)
+          });
+        }
+
+        // 11. GHTK Express Nhanh (Bay)
+        {
+          let base = 0;
+          if (rc === "NT") base = 33000 + Math.max(0, Math.ceil(bill6 - 2)) * 5000;
+          else if (rc === "NM") base = 45000 + extraHalfSteps(bill6, 0.5) * 9000;
+          else if (rc === "CM") base = 58000 + extraHalfSteps(bill6, 0.5) * 14000;
+          else base = 68000 + extraHalfSteps(bill6, 0.5) * 18000;
+          const ppxd = Math.round(base * (Number(t.ghtkFast.ppxd) / 100));
+          const extra = isl(bill6);
+          const eligible = bill6 <= 20;
+          all.push({
+            id: "ghtk_fast",
+            name: "GHTK Nhanh (Bay)",
+            mode: "express",
+            isChanhXe: false,
+            eligible,
+            reason: eligible ? "" : "Quá tải 20kg",
+            billKg: bill6,
+            base,
+            ppxd,
+            extra,
+            total: eligible ? base + ppxd + extra : null,
+            note: "PPXD " + t.ghtkFast.ppxd + "%" + (state.noFly ? " • Cấm bay → đường bộ" : ""),
+            sla: calcSla(expBase[0] + 0.5, expBase[1] + 0.5, "express", route)
+          });
+        }
+
+        // 12. Các Chành xe đang bật trong Tab 4
+        (state.chanhXe || []).forEach((cx) => {
+          if (!cx || !cx.enabled) return;
+          const inScope = cx.scope === "all" || (Array.isArray(cx.provinceIds) && cx.provinceIds.map(Number).includes(dp.id));
+          const div = Number(cx.dimDivisor) || 0;
+          const billCx = div > 0 && dimVol > 0 ? Math.max(actual, dimVol / div) : actual;
+          let base = 0;
+          if (cx.pricingType === "per_pkg") {
+            base = numOr(cx.baseFee, 0);
+          } else {
+            const extraKg = Math.max(0, Math.ceil(billCx - numOr(cx.includedKg, 0)));
+            base = numOr(cx.baseFee, 0) + extraKg * numOr(cx.perExtraKg, 0);
+          }
+          base = Math.max(numOr(cx.minFee, 0), base);
+          const extra = numOr(cx.extraFee, 0);
+          all.push({
+            id: "cx_" + cx.id,
+            name: cx.name,
+            mode: "standard",
+            isChanhXe: true,
+            eligible: inScope,
+            reason: inScope ? "" : "Không chạy tuyến " + dp.name,
+            billKg: billCx,
+            base,
+            ppxd: 0,
+            extra,
+            total: inScope ? base + extra : null,
+            note: [cx.phone, cx.station].filter(Boolean).join(" • ") || "Chành xe tự lưu (gọi xác nhận cước)",
+            sla: calcSla(cx.slaMin || 1, cx.slaMax || 2, "standard", route)
+          });
+        });
+
+        const list = all.filter((x) => {
+          if (state.shippingMode === "both") return true;
+          if (state.shippingMode === "express") return x.mode === "express";
+          return x.mode === "standard";
+        });
+
+        return { route, actual, dim6, dim5, dim4, vtpDimExempt, all, list };
+      }
+
+      // ===================== RENDER HELPERS =====================
+      function renderHeader() {
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        const senderTxt = "📍 Điểm gửi: " + origin.street + ", " + op.name + " (" + (origin.isXa ? "Xã" : "Phường") + ")";
+        document.getElementById("headerSenderText").textContent = senderTxt;
+        document.getElementById("footerSender").textContent = senderTxt + " • " + origin.label;
+
+        const autoBtn = document.getElementById("headerAutoBtn");
+        autoBtn.classList.remove("paused", "error");
+        if (!state.sync.autoSync) autoBtn.classList.add("paused");
+        else if (state.sync.status === "error") autoBtn.classList.add("error");
+        document.getElementById("headerAutoText").textContent =
+          "AutoSync: " + (state.sync.autoSync ? "BẬT" : "TẮT") + " • v" + state.tariff.version;
+      }
+
+      function syncModeButtons() {
+        document.querySelectorAll("#modeToggleT1 button, #modeToggleT2 button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === state.shippingMode);
+        });
+      }
+
+      function renderZoneAndProvinceControls() {
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        const routeOrigin = { op, agSub: origin.agSub, isXa: origin.isXa };
+        const dp = getProvince(state.provinceId);
+
+        // Nút chọn nhanh 6 khu vực
+        const zc = document.getElementById("zoneChips");
+        zc.innerHTML = QUICK_ZONES.map((z) =>
+          '<button type="button" class="chip' + (dp.region === z.code ? " active" : "") + '" data-repid="' + z.repId + '">' + escHtml(z.label) + "</button>"
+        ).join("");
+        zc.querySelectorAll("button[data-repid]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.provinceId = Number(b.dataset.repid) || 8;
+            state.provSearch = "";
+            document.getElementById("provSearch").value = "";
+            renderTab1(true);
+          });
+        });
+
+        // Lọc tìm kiếm không dấu theo tên mới / cũ
+        const q = normVn(state.provSearch);
+        const filtered = q
+          ? PROVINCES.filter((p) => normVn(p.id + " " + p.name + " " + p.oldNames).includes(q))
+          : PROVINCES;
+
+        document.getElementById("provSearchMeta").textContent = q ? filtered.length + "/34 khớp" : "";
+        document.getElementById("btnClearProvSearch").style.display = q ? "inline-flex" : "none";
+        document.getElementById("provCountBadge").textContent = filtered.length + "/34 tỉnh";
+
+        // Chip gợi ý tỉnh nhanh
+        const qc = document.getElementById("provQuickChips");
+        const quickItems = q ? filtered.slice(0, 8) : [1, 8, 2, 14, 22, 24].map(getProvince);
+        qc.innerHTML = quickItems.map((p) =>
+          '<button type="button" class="chip' + (p.id === dp.id ? " active" : "") + '" data-qpid="' + p.id + '">' + escHtml(p.name) + "</button>"
+        ).join("");
+        qc.querySelectorAll("button[data-qpid]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.provinceId = Number(b.dataset.qpid) || 8;
+            renderTab1(true);
+          });
+        });
+
+        // Dropdown đủ 34 tỉnh/thành theo optgroup
+        const ps = document.getElementById("provinceSelect");
+        ps.innerHTML = buildProvinceOptgroups(filtered, routeOrigin);
+        if (filtered.some((p) => p.id === dp.id)) {
+          ps.value = String(dp.id);
+        }
+
+        // Thẻ chi tiết tỉnh đang chọn
+        const rt = getRouteInfo(op, origin.agSub, origin.isXa, dp, state.destAgSub, state.addrType === "X");
+        const oldParts = dp.oldNames === "giữ nguyên" ? ["Giữ nguyên sau sáp nhập 2025"] : dp.oldNames.split("+").map((x) => x.trim());
+        document.getElementById("destProvDetail").innerHTML =
+          '<div class="prov-detail-head"><strong>' + dp.id + ". " + escHtml(dp.name) + '</strong><span class="badge b-blue">' + escHtml(rt.label) + "</span></div>" +
+          '<div class="old-names">Hợp thành từ: ' + escHtml(oldParts.join(", ")) + "</div>" +
+          '<div class="prov-tags">' +
+            '<span class="badge b-gray">GHTK/J&amp;T: ' + escHtml(rt.code) + "</span>" +
+            '<span class="badge b-gray">VTP: ' + (rt.code === "CM" ? "LM" : escHtml(rt.code)) + "</span>" +
+            '<span class="badge b-gray">VNPost: ' + escHtml(rt.vnpZone) + "</span>" +
+          "</div>" +
+          (dp.islandNote ? '<div class="old-names" style="margin-top:4px; color:var(--amber);">🏝️ Tuyến đảo: ' + escHtml(dp.islandNote) + "</div>" : "");
+
+        // Danh sách mở rộng 34 tỉnh
+        const btnAll = document.getElementById("btnToggleAllProvs");
+        const panel = document.getElementById("allProvsPanel");
+        btnAll.textContent = state.showAllProvs ? "▲ Thu gọn danh sách" : "📋 Mở danh sách 34 tỉnh";
+        panel.style.display = state.showAllProvs ? "block" : "none";
+        if (state.showAllProvs) {
+          panel.innerHTML = QUICK_ZONES.map((z) => {
+            const members = filtered.filter((p) => p.region === z.code);
+            if (!members.length) return "";
+            return '<div class="prov-list-group-hdr"><span>' + escHtml(z.label) + "</span><span>" + members.length + " tỉnh</span></div>" +
+              members.map((p) => {
+                const pr = getRouteInfo(op, origin.agSub, origin.isXa, p, state.destAgSub, state.addrType === "X");
+                return '<button type="button" class="prov-list-row' + (p.id === dp.id ? " active" : "") + '" data-lpid="' + p.id + '">' +
+                  '<div><span class="prov-row-name">' + p.id + ". " + escHtml(p.name) + '</span><span class="prov-row-old">' + escHtml(p.oldNames) + "</span></div>" +
+                  '<span class="badge b-gray">' + escHtml(pr.label) + "</span></button>";
+              }).join("");
+          }).join("") || '<div style="padding:10px; font-size:12px; color:var(--text-muted);">Không tìm thấy tỉnh/thành phù hợp.</div>';
+          panel.querySelectorAll("button[data-lpid]").forEach((b) => {
+            b.addEventListener("click", () => {
+              state.provinceId = Number(b.dataset.lpid) || 8;
+              renderTab1(true);
+            });
+          });
+        }
+      }
+
+      // ===================== RENDER TAB 1 =====================
+      function renderTab1(doFlash) {
+        renderHeader();
+        syncModeButtons();
+
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        const prov = getProvince(state.provinceId);
+        const res = calcAll(prov.id);
+
+        // Đồng bộ ô chọn người gửi
+        const sSel = document.getElementById("senderSelect");
+        sSel.innerHTML = state.senders.map((s) => {
+          const sp = getProvince(s.provinceId);
+          return '<option value="' + escHtml(s.id) + '">' + escHtml(s.label) + " — " + escHtml(sp.name) + "</option>";
+        }).join("");
+        sSel.value = origin.id;
+        document.getElementById("senderSummary").innerHTML =
+          "<strong>" + escHtml(origin.street) + ", " + escHtml(op.name) + "</strong> (" + (origin.isXa ? "Xã/Ngoại thành" : "Phường/Nội thành") + ")" +
+          (origin.fullName || origin.phone ? "<br>👤 " + escHtml([origin.fullName, origin.phone].filter(Boolean).join(" • ")) : "") +
+          '<br><span class="route-pill">Tuyến ' + escHtml(op.name) + " → " + escHtml(prov.name) + ": " + escHtml(res.route.label) + "</span>";
+
+        renderZoneAndProvinceControls();
+
+        // Hiển thị chọn An Giang cũ / Kiên Giang cũ khi giao trong An Giang
+        document.getElementById("destAgSubWrap").style.display = prov.id === 1 ? "block" : "none";
+        document.querySelectorAll("#destAgSubToggle button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ag === state.destAgSub);
+        });
+        document.querySelectorAll("#addrToggle button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.addr === state.addrType);
+        });
+
+        // Đồng bộ hiển thị cân nặng & DIM
+        document.getElementById("wBadge").textContent = fmtKg(state.weight);
+        document.querySelectorAll(".w-preset").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.w) === Number(state.weight));
+        });
+        document.getElementById("dimMetrics").innerHTML =
+          "<div><div>Thực tế</div><strong>" + fmtKg(res.actual) + "</strong></div>" +
+          '<div class="' + (res.dim6 > res.actual ? "dim-warn" : "") + '"><div>DIM /6k</div><strong>' + fmtKg(res.dim6) + "</strong></div>" +
+          '<div class="' + (res.vtpDimExempt ? "dim-ok" : (res.dim5 > res.actual ? "dim-warn" : "")) + '"><div>DIM /5k</div><strong>' + fmtKg(res.dim5) + (res.vtpDimExempt ? " *" : "") + "</strong></div>" +
+          '<div class="' + (res.dim4 > res.actual ? "dim-warn" : "") + '"><div>DIM /4k</div><strong>' + fmtKg(res.dim4) + "</strong></div>";
+
+        document.getElementById("vnpPpxdTxt").textContent = String(state.tariff.vnpost.ppxd);
+
+        // Cảnh báo
+        document.getElementById("noFlyBanner").classList.toggle("show", Boolean(state.noFly));
+        document.getElementById("ruralSenderBanner").classList.toggle("show", Boolean(origin.isXa));
+
+        // Tính danh sách sắp xếp
+        const list = res.list;
+        const valid = list.filter((x) => x.eligible && x.total !== null);
+        const byCheap = valid.slice().sort((a, b) => a.total - b.total || a.sla.avg - b.sla.avg);
+        const byFast = valid.slice().sort((a, b) => a.sla.avg - b.sla.avg || a.total - b.total);
+        const minP = byCheap.length ? byCheap[0].total : 1;
+        const maxP = byCheap.length ? byCheap[byCheap.length - 1].total : 1;
+        const minT = byFast.length ? byFast[0].sla.avg : 1;
+        const maxT = byFast.length ? byFast[byFast.length - 1].sla.avg : 1;
+        const scoreBal = (x) => {
+          const pn = maxP > minP ? (x.total - minP) / (maxP - minP) : 0;
+          const tn = maxT > minT ? (x.sla.avg - minT) / (maxT - minT) : 0;
+          return pn * 0.6 + tn * 0.4;
+        };
+        const byBal = valid.slice().sort((a, b) => scoreBal(a) - scoreBal(b));
+        const flashCls = doFlash ? " price-flash" : "";
+
+        // Dải trạng thái trực tiếp
+        document.getElementById("liveStatusStrip").innerHTML =
+          '<div class="' + flashCls + '"><strong>' + escHtml(op.name) + " → " + escHtml(prov.name) + "</strong> • " +
+          '<span class="badge b-blue">' + escHtml(res.route.label) + "</span> • " +
+          fmtKg(state.weight) + " (" + (state.addrType === "P" ? "Phường" : "Xã") + ")</div>" +
+          '<div class="tabular' + flashCls + '">' +
+          (byCheap[0] ? 'Rẻ nhất: <strong style="color:var(--green);">' + escHtml(byCheap[0].name) + " — " + fmtVND(byCheap[0].total) + "</strong>" : "Chưa có dịch vụ khả dụng") +
+          "</div>";
+
+        const cardHtml = (cls, title, item) => {
+          if (!item) {
+            return '<div class="hl-card ' + cls + '"><div class="hl-title">' + escHtml(title) + '</div><div class="hl-name">—</div><div class="hl-price tabular">—</div><div class="hl-meta">Không có dịch vụ khả dụng</div></div>';
+          }
+          return '<div class="hl-card ' + cls + flashCls + '">' +
+            '<div class="hl-title">' + escHtml(title) + "</div>" +
+            '<div class="hl-name">' + escHtml(item.name) + "</div>" +
+            '<div class="hl-price tabular">' + fmtVND(item.total) + "</div>" +
+            '<div class="hl-meta">' + escHtml(item.sla.daysTxt) + " • " + escHtml(item.sla.dateTxt) + "</div>" +
+            "</div>";
+        };
+
+        document.getElementById("highlights").innerHTML =
+          cardHtml("cheap", "💚 Rẻ nhất", byCheap[0]) +
+          cardHtml("fast", "⚡ Nhanh nhất", byFast[0]) +
+          cardHtml("bal", "⚖️ Cân bằng (60/40)", byBal[0]);
+
+        // Cập nhật lộ trình 5 chặng SLA theo đơn vị cân bằng / rẻ nhất
+        const tlRef = byBal[0] || byCheap[0];
+        const tlNameEl = document.getElementById("tlCarrierName");
+        const tlWrapEl = document.getElementById("timelineWrap");
+        if (tlNameEl && tlWrapEl) {
+          if (tlRef) {
+            tlNameEl.textContent = tlRef.name + " • " + tlRef.sla.daysTxt;
+            const dPickup = addBusinessDays(state.shipDate, state.cutoff === "after" ? 1 : 0.5);
+            const dHubOut = addBusinessDays(state.shipDate, Math.max(0.5, Math.min(tlRef.sla.min, tlRef.sla.avg * 0.35)));
+            const dTransit = addBusinessDays(state.shipDate, Math.max(0.5, tlRef.sla.avg * 0.65));
+            const dDestHub = addBusinessDays(state.shipDate, Math.max(0.5, tlRef.sla.min));
+            const steps = [
+              { n: 1, t: "Tạo đơn & Lấy hàng", d: state.handover === "pickup" ? "Shipper đến lấy" : "Gửi tại bưu cục", dt: fmtDate(dPickup), a: true },
+              { n: 2, t: "Rời kho gửi", d: origin.label, dt: fmtDate(dHubOut), a: false },
+              { n: 3, t: "Trung chuyển", d: tlRef.mode === "express" && !state.noFly ? "Đường bay / thẳng" : "Đường bộ", dt: fmtDate(dTransit), a: false },
+              { n: 4, t: "Đến kho phát", d: prov.name, dt: fmtDate(dDestHub), a: false },
+              { n: 5, t: "Giao tận tay", d: state.addrType === "P" ? "Tuyến Phường" : "Tuyến Xã", dt: tlRef.sla.dateTxt, a: true }
+            ];
+            tlWrapEl.innerHTML = steps.map((st) =>
+              '<div class="tl-step' + (st.a ? " active" : "") + '">' +
+                '<div class="tl-num">' + st.n + "</div>" +
+                '<div class="tl-title">' + escHtml(st.t) + "</div>" +
+                '<div class="tl-desc">' + escHtml(st.d) + "</div>" +
+                '<div class="tl-date tabular">' + escHtml(st.dt) + "</div>" +
+              "</div>"
+            ).join("");
+          } else {
+            tlNameEl.textContent = "—";
+            tlWrapEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Chưa có dịch vụ khả dụng.</div>';
+          }
+        }
+
+        // Cập nhật thanh tóm tắt nhanh trên điện thoại
+        const mjbLabel = document.getElementById("mjbLabel");
+        const mjbVal = document.getElementById("mjbVal");
+        if (mjbLabel && mjbVal) {
+          if (byCheap[0]) {
+            mjbLabel.textContent = "Rẻ nhất: " + byCheap[0].name;
+            mjbVal.textContent = fmtVND(byCheap[0].total) + " • " + byCheap[0].sla.daysTxt;
+          } else {
+            mjbLabel.textContent = "Kết quả dự kiến";
+            mjbVal.textContent = "Chưa có dịch vụ khả dụng";
+          }
+        }
+
+        const sortedChart = state.chartMode === "price" ? byCheap : byFast;
+        if (!sortedChart.length) {
+          document.getElementById("svgChartWrap").innerHTML = '<div style="color:var(--text-muted); font-size:12px;">Không có dịch vụ phù hợp với kiện hàng này.</div>';
+        } else {
+          const maxVal = state.chartMode === "price"
+            ? Math.max.apply(null, sortedChart.map((x) => x.total))
+            : Math.max.apply(null, sortedChart.map((x) => x.sla.max));
+          const rowsHtml = sortedChart.map((x, idx) => {
+            const val = state.chartMode === "price" ? x.total : x.sla.max;
+            const pct = Math.min(100, Math.max(4, Math.round((val / Math.max(1, maxVal)) * 100)));
+            const cls = idx === 0 ? "best" : (x.isChanhXe ? "cx" : (x.mode === "express" ? "exp" : "std"));
+            const txt = state.chartMode === "price" ? fmtVND(x.total) : x.sla.daysTxt;
+            return '<div class="bar-row">' +
+              '<div class="bar-name" title="' + escHtml(x.name) + '">' + escHtml(x.name) + "</div>" +
+              '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct + '%;"></div></div>' +
+              '<div class="bar-val">' + escHtml(txt) + "</div>" +
+              "</div>";
+          }).join("");
+          document.getElementById("svgChartWrap").innerHTML = '<div class="bar-chart">' + rowsHtml + "</div>";
+        }
+
+        const sortedList = (state.sortMode === "fast" ? byFast : (state.sortMode === "bal" ? byBal : byCheap))
+          .concat(list.filter((x) => !x.eligible || x.total === null));
+        document.getElementById("carrierGrid").innerHTML = sortedList.map((r) => {
+          const bdg = r.isChanhXe
+            ? '<span class="badge b-purple">Chành xe</span>'
+            : (r.mode === "express" ? '<span class="badge b-amber">Hỏa tốc</span>' : '<span class="badge b-blue">Thường</span>');
+          return '<div class="carrier-mini' + (r.isChanhXe ? " cx" : "") + flashCls + '">' +
+            '<div style="display:flex; justify-content:space-between; gap:4px; align-items:center;">' + bdg + '<span class="old-names">' + escHtml(r.sla.daysTxt) + "</span></div>" +
+            '<div style="font-weight:800; font-size:12.5px; margin-top:4px;">' + escHtml(r.name) + "</div>" +
+            '<div class="tabular" style="font-size:16px; font-weight:900; margin-top:2px;">' + (r.eligible && r.total !== null ? fmtVND(r.total) : '<span class="badge b-red">' + escHtml(r.reason || "Không khả dụng") + "</span>") + "</div>" +
+            "</div>";
+        }).join("");
+
+        document.getElementById("t1Table").innerHTML =
+          '<thead><tr><th>Đơn vị / Gói</th><th class="num">Cân tính</th><th class="num">Cước gốc</th><th class="num">PPXD</th><th class="num">Phụ phí</th><th class="num">Tổng cước</th><th>SLA dự kiến</th></tr></thead><tbody>' +
+          sortedList.map((r) => {
+            const mBadge = r.isChanhXe
+              ? '<span class="badge b-purple">Chành xe</span>'
+              : (r.mode === "express" ? '<span class="badge b-amber">Hỏa tốc</span>' : '<span class="badge b-blue">Thường</span>');
+            const ok = r.eligible && r.total !== null;
+            return '<tr class="' + flashCls + '">' +
+              '<td class="t1-col-name">' + mBadge + " <strong>" + escHtml(r.name) + '</strong><div class="old-names">' + escHtml(r.note || r.reason || "") + "</div></td>" +
+              '<td class="num tabular t1-col-bill" data-label="Cân tính">' + fmtKg(r.billKg) + "</td>" +
+              '<td class="num tabular t1-col-base" data-label="Cước gốc">' + (ok ? fmtVND(r.base) : "—") + "</td>" +
+              '<td class="num tabular t1-col-ppxd" data-label="PPXD">' + (ok ? fmtVND(r.ppxd) : "—") + "</td>" +
+              '<td class="num tabular t1-col-extra" data-label="Phụ phí">' + (ok ? fmtVND(r.extra) : "—") + "</td>" +
+              '<td class="num tabular t1-col-total" data-label="Tổng cước"><strong>' + (ok ? fmtVND(r.total) : '<span class="badge b-red">' + escHtml(r.reason || "—") + "</span>") + "</strong></td>" +
+              '<td class="t1-col-sla" data-label="SLA dự kiến"><strong>' + escHtml(r.sla.daysTxt) + '</strong><div class="old-names">' + escHtml(r.sla.dateTxt) + "</div></td></tr>";
+          }).join("") + "</tbody>";
+      }
+
+      function renderTab2() {
+        syncModeButtons();
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        document.getElementById("t2OriginTitle").textContent = "📍 Gửi từ: " + origin.label + " — " + origin.street + ", " + op.name + " (" + (origin.isXa ? "Xã" : "Phường") + ")";
+        document.getElementById("t2Context").textContent = "Cân nặng: " + fmtKg(state.weight) + " • Tuyến nhận: " + (state.addrType === "P" ? "Phường" : "Xã") + " • Chế độ: " + (state.shippingMode === "standard" ? "Gửi thường" : (state.shippingMode === "express" ? "Hỏa tốc" : "Cả hai"));
+
+        const cols = state.shippingMode === "express"
+          ? [{ id: "vht", l: "VTP Hỏa tốc" }, { id: "vcn", l: "VTP Nhanh" }, { id: "ems_ht", l: "EMS HT" }, { id: "ghtk_fast", l: "GHTK Bay" }]
+          : (state.shippingMode === "both"
+            ? [{ id: "ghtk_exp", l: "GHTK Exp" }, { id: "vtp_vtk", l: "VTP TK" }, { id: "vnpost", l: "VNPost" }, { id: "vht", l: "VTP HT" }, { id: "vcn", l: "VCN" }]
+            : [{ id: "ghtk_exp", l: "GHTK Exp" }, { id: "ghtk_bbs", l: "BBS ≥20kg" }, { id: "vtp_vtk", l: "VTP TK" }, { id: "vnpost", l: "VNPost" }, { id: "jt", l: "J&T" }, { id: "ghn", l: "GHN" }, { id: "spx", l: "SPX" }]);
+
+        const wrap = document.getElementById("t2TableWrap");
+        const cellVal = (byId, id) => {
+          const item = byId(id);
+          return item && item.eligible && item.total !== null ? fmtVND(item.total) : "—";
+        };
+
+        if (state.t2View === "compact") {
+          const rows = QUICK_ZONES.map((z) => {
+            const members = PROVINCES.filter((p) => p.region === z.code);
+            const res = calcAll(z.repId);
+            const byId = (id) => res.all.find((x) => x.id === id);
+            const ref = byId(state.shippingMode === "express" ? "vht" : "ghtk_exp");
+            return "<tr><td><strong>" + escHtml(z.label) + '</strong><div class="old-names">' + escHtml(members.map((m) => m.name).join(", ")) + "</div></td>" +
+              cols.map((c) => '<td class="num tabular">' + cellVal(byId, c.id) + "</td>").join("") +
+              "<td><strong>" + escHtml(ref ? ref.sla.daysTxt : "—") + '</strong><div class="old-names">' + escHtml(ref ? ref.sla.dateTxt : "") + "</div></td></tr>";
+          }).join("");
+          wrap.innerHTML = "<table><thead><tr><th>Khu vực &amp; danh sách 34 tỉnh/TP</th>" + cols.map((c) => '<th class="num">' + escHtml(c.l) + "</th>").join("") + "<th>SLA ước tính</th></tr></thead><tbody>" + rows + "</tbody></table>";
+          return;
+        }
+
+        const q = normVn(state.t2Search);
+        const filtered = PROVINCES.filter((p) => {
+          if (state.t2ZoneFilter !== "ALL" && p.region !== state.t2ZoneFilter) return false;
+          if (q && !normVn(p.id + " " + p.name + " " + p.oldNames).includes(q)) return false;
+          return true;
+        });
+
+        wrap.innerHTML = "<table><thead><tr><th>STT &amp; Tỉnh/TP (mới / cũ)</th><th>Tuyến</th>" + cols.map((c) => '<th class="num">' + escHtml(c.l) + "</th>").join("") + "<th>SLA</th><th>Rẻ nhất</th></tr></thead><tbody>" +
+          filtered.map((p) => {
+            const res = calcAll(p.id);
+            const byId = (id) => res.all.find((x) => x.id === id);
+            const ref = byId(state.shippingMode === "express" ? "vht" : "ghtk_exp");
+            const best = res.list.filter((x) => x.eligible && x.total !== null).sort((a, b) => a.total - b.total)[0];
+            return '<tr class="clickable' + (p.id === Number(state.provinceId) ? " selected" : "") + '" data-pid="' + p.id + '">' +
+              "<td><strong>" + p.id + ". " + escHtml(p.name) + '</strong><div class="old-names">(' + escHtml(p.oldNames) + ")</div></td>" +
+              '<td><span class="badge b-gray">' + escHtml(res.route.label) + "</span></td>" +
+              cols.map((c) => '<td class="num tabular">' + cellVal(byId, c.id) + "</td>").join("") +
+              "<td><strong>" + escHtml(ref ? ref.sla.daysTxt : "—") + "</strong></td>" +
+              '<td class="text-best">' + (best ? escHtml(best.name.split(" ")[0]) + " " + fmtVND(best.total) : "—") + "</td></tr>";
+          }).join("") + "</tbody></table>";
+
+        wrap.querySelectorAll("tr[data-pid]").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            state.provinceId = Number(tr.dataset.pid);
+            switchTab("tab1");
+            renderTab1(true);
+            showToast("Đã chọn tỉnh nhận: " + getProvince(state.provinceId).name);
+          });
+        });
+      }
+
+      function renderTab3() {
+        document.getElementById("chkAutoSync").checked = Boolean(state.sync.autoSync);
+        document.getElementById("syncInterval").value = String(state.sync.intervalSec || 0);
+        document.getElementById("syncUrl").value = state.sync.url || "";
+        document.getElementById("syncStatusBox").innerHTML =
+          "Trạng thái: <strong>" + escHtml(state.sync.lastMsg) + "</strong> • Phiên bản: <strong>v" + escHtml(state.tariff.version) + "</strong>";
+
+        const editorFields = [
+          ["ghtkExp", "ppxd", "GHTK Express PPXD (%)"],
+          ["ghtkBbs", "ppxd", "GHTK BBS PPXD (%)"],
+          ["vtp", "ppxd", "Viettel Post (VTK) PPXD (%)"],
+          ["vnpost", "ppxd", "VNPost PPXD ước tính (%)"],
+          ["jt", "ppxd", "J&T Express PPXD (%)"],
+          ["ghn", "ppxd", "GHN PPXD (%)"],
+          ["vht", "ppxd", "Viettel Post Hỏa tốc PPXD (%)"],
+          ["vcn", "ppxd", "Viettel Post Nhanh PPXD (%)"],
+          ["ghtkFast", "ppxd", "GHTK Nhanh (Bay) PPXD (%)"]
+        ];
+        document.getElementById("directEditor").innerHTML =
+          editorFields.map((f) =>
+            '<div class="tariff-row"><label>' + escHtml(f[2]) + "</label>" +
+            '<input type="number" min="0" max="60" step="0.5" data-tsec="' + f[0] + '" data-tkey="' + f[1] + '" value="' + escHtml(state.tariff[f[0]][f[1]]) + '"></div>'
+          ).join("") +
+          '<div class="tariff-row"><label>SLA: Cộng thêm tuyến xã (ngày)</label><input type="number" min="0" max="5" step="0.5" id="slaRural" value="' + escHtml(state.slaCfg.ruralExtra) + '"></div>' +
+          '<div class="tariff-row"><label>SLA: Cộng thêm mùa cao điểm (ngày)</label><input type="number" min="0" max="5" step="0.5" id="slaPeak" value="' + escHtml(state.slaCfg.peakExtra) + '"></div>' +
+          '<div style="margin-top:10px;"><button type="button" class="btn btn-green btn-sm" id="btnSaveDirect">💾 Lưu tham số</button></div>';
+
+        document.getElementById("btnSaveDirect").addEventListener("click", () => {
+          const next = clone(state.tariff);
+          document.querySelectorAll("#directEditor input[data-tsec]").forEach((inp) => {
+            next[inp.dataset.tsec][inp.dataset.tkey] = Number(inp.value) || 0;
+          });
+          if (!validateTariff(next)) { showToast("Giá trị PPXD không hợp lệ (0–60%)."); return; }
+          applyTariffChange(next, "Chỉnh sửa thủ công PPXD");
+          state.slaCfg.ruralExtra = numOr(document.getElementById("slaRural").value, 0.5);
+          state.slaCfg.peakExtra = numOr(document.getElementById("slaPeak").value, 1);
+          lsSet(LS_SLA, state.slaCfg);
+          renderAll(true);
+        });
+
+        document.getElementById("btnUndo").disabled = state.history.length === 0;
+        const lw = document.getElementById("logsWrap");
+        if (!state.logs.length) {
+          lw.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Chưa có thay đổi nào.</div>';
+        } else {
+          lw.innerHTML = state.logs.slice(0, 15).map((l) =>
+            '<div style="padding:6px 0; border-bottom:1px dashed var(--border); font-size:12px;">' +
+            "<strong>" + escHtml(l.msg) + '</strong> <span class="old-names">(' + escHtml(l.time) + ")</span></div>"
+          ).join("");
+        }
+      }
+
+      function renderAll(doFlash) {
+        renderTab1(doFlash);
+        renderTab2();
+        renderTab3();
+        renderTab4();
+      }
+
+      function applyTariffChange(nextTariff, reason, preserveMeta) {
+        state.history.push(clone(state.tariff));
+        if (state.history.length > 10) state.history.shift();
+        if (!preserveMeta || !nextTariff.version) {
+          nextTariff.version = "2026." + String(Math.floor(Date.now() / 1000) % 1000);
+        }
+        if (!preserveMeta || !nextTariff.updatedAt) {
+          nextTariff.updatedAt = localIsoDate();
+        }
+        state.tariff = nextTariff;
+        state.logs.unshift({ msg: reason, time: new Date().toLocaleTimeString("vi-VN") });
+        state.sync.lastCheckAt = Date.now();
+        state.sync.status = "ok";
+        state.sync.lastMsg = reason;
+        lsSet(LS_TARIFF, state.tariff);
+        lsSet(LS_HISTORY, state.history);
+        lsSet(LS_LOGS, state.logs);
+        lsSet(LS_SYNC, state.sync);
+        showToast(reason);
+      }
+
+      // ===================== SENDER MODAL (CRUD) =====================
+      const senderModal = document.getElementById("senderModal");
+
+      function showSenderModalTab(which) {
+        const isList = which === "list";
+        document.getElementById("mTabList").classList.toggle("active", isList);
+        document.getElementById("mTabForm").classList.toggle("active", !isList);
+        document.getElementById("mViewList").style.display = isList ? "block" : "none";
+        document.getElementById("mViewForm").style.display = isList ? "none" : "block";
+      }
+
+      function openSenderForm(item) {
+        document.getElementById("senderFormErr").classList.remove("show");
+        const sfProv = document.getElementById("sfProvince");
+        if (!sfProv.innerHTML) sfProv.innerHTML = buildProvinceOptgroups();
+
+        if (item) {
+          document.getElementById("sfId").value = item.id;
+          document.getElementById("sfLabel").value = item.label || "";
+          sfProv.value = String(Number(item.provinceId) || 1);
+          document.getElementById("sfStreet").value = item.street || "";
+          document.getElementById("sfName").value = item.fullName || "";
+          document.getElementById("sfPhone").value = item.phone || "";
+          document.getElementById("sfDefault").checked = Boolean(item.isDefault);
+          state.sfAgSub = item.agSub === "KG" ? "KG" : "AG";
+          state.sfIsXa = Boolean(item.isXa);
+        } else {
+          document.getElementById("sfId").value = "";
+          document.getElementById("sfLabel").value = "";
+          sfProv.value = "1";
+          document.getElementById("sfStreet").value = "";
+          document.getElementById("sfName").value = "";
+          document.getElementById("sfPhone").value = "";
+          document.getElementById("sfDefault").checked = false;
+          state.sfAgSub = "AG";
+          state.sfIsXa = true;
+        }
+        document.getElementById("sfAgSubWrap").style.display = Number(sfProv.value) === 1 ? "block" : "none";
+        document.querySelectorAll("#sfAgSubToggle button").forEach((b) => b.classList.toggle("active", b.dataset.ag === state.sfAgSub));
+        document.querySelectorAll("#sfAddrToggle button").forEach((b) => b.classList.toggle("active", (b.dataset.xa === "1") === state.sfIsXa));
+        showSenderModalTab("form");
+      }
+
+      function renderSenderModalList() {
+        document.getElementById("mSenderCount").textContent = String(state.senders.length);
+        const listEl = document.getElementById("mViewList");
+        listEl.innerHTML = state.senders.map((s) => {
+          const p = getProvince(s.provinceId);
+          const isAct = s.id === state.activeSenderId;
+          return '<div class="sender-item' + (isAct ? " active" : "") + '">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">' +
+            '<div><strong>' + escHtml(s.label) + "</strong> " +
+            (isAct ? '<span class="badge b-blue">Đang dùng</span> ' : "") +
+            (s.isDefault ? '<span class="badge b-green">Mặc định</span>' : "") + "</div>" +
+            '<span class="badge b-gray">' + (s.isXa ? "Xã / Ngoại thành" : "Phường / Nội thành") + "</span></div>" +
+            '<div class="old-names" style="margin-top:4px; font-size:11.5px;">📍 ' + escHtml(s.street) + ", " + escHtml(p.name) +
+            (Number(s.provinceId) === 1 ? " (" + (s.agSub === "KG" ? "Kiên Giang cũ" : "An Giang cũ") + ")" : "") +
+            (s.fullName || s.phone ? "<br>👤 " + escHtml([s.fullName, s.phone].filter(Boolean).join(" • ")) : "") + "</div>" +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+            (!isAct ? '<button type="button" class="btn btn-primary btn-sm" data-sact="use" data-sid="' + escHtml(s.id) + '">Chọn dùng</button>' : "") +
+            (!s.isDefault ? '<button type="button" class="btn btn-sm" data-sact="def" data-sid="' + escHtml(s.id) + '">Đặt mặc định</button>' : "") +
+            '<button type="button" class="btn btn-sm" data-sact="edit" data-sid="' + escHtml(s.id) + '">✏️ Sửa</button>' +
+            (state.senders.length > 1 ? '<button type="button" class="btn btn-danger btn-sm" data-sact="del" data-sid="' + escHtml(s.id) + '">🗑️ Xóa</button>' : "") +
+            "</div></div>";
+        }).join("");
+
+        listEl.querySelectorAll("button[data-sact]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const sid = b.dataset.sid;
+            const act = b.dataset.sact;
+            const idx = state.senders.findIndex((x) => x.id === sid);
+            if (idx < 0) return;
+            const item = state.senders[idx];
+            if (act === "use") {
+              state.activeSenderId = item.id;
+              lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+              renderAll(true);
+              renderSenderModalList();
+              showToast("Đã chuyển điểm gửi sang: " + item.label);
+            } else if (act === "def") {
+              state.senders.forEach((x) => { x.isDefault = x.id === item.id; });
+              lsSet(LS_SENDERS, state.senders);
+              renderSenderModalList();
+              showToast("Đã đặt mặc định: " + item.label);
+            } else if (act === "edit") {
+              openSenderForm(item);
+            } else if (act === "del") {
+              if (state.senders.length <= 1) {
+                showToast("Cần giữ ít nhất 1 địa chỉ người gửi.");
+                return;
+              }
+              state.senders.splice(idx, 1);
+              if (!state.senders.some((x) => x.isDefault)) state.senders[0].isDefault = true;
+              if (state.activeSenderId === sid) state.activeSenderId = state.senders[0].id;
+              lsSet(LS_SENDERS, state.senders);
+              lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+              renderAll(true);
+              renderSenderModalList();
+              showToast("Đã xóa địa chỉ: " + item.label);
+            }
+          });
+        });
+      }
+
+      function openSenderModal(startForm) {
+        renderSenderModalList();
+        if (startForm) openSenderForm(null);
+        else showSenderModalTab("list");
+        senderModal.classList.add("open");
+      }
+
+      function closeSenderModal() {
+        senderModal.classList.remove("open");
+      }
+
+      // ===================== AUTOSYNC ENGINE =====================
+      let countdownSec = state.sync.intervalSec || 0;
+      async function runSyncCheck(source) {
+        state.sync.lastCheckAt = Date.now();
+        const url = String(state.sync.url || "").trim();
+        if (!url) {
+          state.sync.status = "ok";
+          state.sync.lastMsg = "Đồng bộ nội bộ (" + source + ") — chưa cấu hình URL từ xa";
+          lsSet(LS_SYNC, state.sync);
+          renderHeader();
+          if (document.getElementById("tab3").classList.contains("active")) renderTab3();
+          return;
+        }
+        const isRelative = !/^https?:\/\//i.test(url);
+        if (window.location && window.location.protocol === "file:" && isRelative) {
+          state.sync.status = "ok";
+          state.sync.lastMsg = "Đang mở file trực tiếp trên máy — bỏ qua fetch tương đối (tự chạy khi đưa lên GitHub Pages)";
+          lsSet(LS_SYNC, state.sync);
+          renderHeader();
+          if (document.getElementById("tab3").classList.contains("active")) renderTab3();
+          return;
+        }
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+        try {
+          const opts = { cache: "no-store" };
+          if (ctrl) opts.signal = ctrl.signal;
+          const r = await fetch(url, opts);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const json = await r.json();
+          if (!validateTariff(json)) throw new Error("Dữ liệu JSON không đúng cấu trúc biểu giá");
+
+          const isManual = source === "Thủ công";
+          const sameVer = json.version && state.tariff.version && String(json.version) === String(state.tariff.version);
+          const olderDate = json.updatedAt && state.tariff.updatedAt && String(json.updatedAt) < String(state.tariff.updatedAt);
+          const curBody = JSON.stringify(Object.assign({}, state.tariff, { version: "", updatedAt: "" }));
+          const newBody = JSON.stringify(Object.assign({}, json, { version: "", updatedAt: "" }));
+          if (!isManual && (olderDate || (sameVer && curBody === newBody))) {
+            state.sync.status = "ok";
+            state.sync.lastMsg = "Biểu giá đã mới nhất (v" + state.tariff.version + ")";
+            lsSet(LS_SYNC, state.sync);
+            renderHeader();
+            if (document.getElementById("tab3").classList.contains("active")) renderTab3();
+            return;
+          }
+
+          applyTariffChange(json, "Đồng bộ tự động từ URL (" + source + ")", true);
+          renderAll(true);
+        } catch (err) {
+          state.sync.status = "error";
+          state.sync.lastMsg = "Lỗi đồng bộ: " + (err && err.name === "AbortError" ? "Hết thời gian chờ (8s)" : (err && err.message ? err.message : err));
+          lsSet(LS_SYNC, state.sync);
+          renderHeader();
+          if (document.getElementById("tab3").classList.contains("active")) renderTab3();
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      setInterval(() => {
+        const cdEl = document.getElementById("syncCountdown");
+        if (!state.sync.autoSync || !state.sync.intervalSec) {
+          if (cdEl) cdEl.textContent = "Tắt";
+          return;
+        }
+        countdownSec -= 1;
+        if (countdownSec <= 0) {
+          countdownSec = state.sync.intervalSec;
+          runSyncCheck("Định kỳ");
+        }
+        const m = String(Math.floor(countdownSec / 60)).padStart(2, "0");
+        const s = String(countdownSec % 60).padStart(2, "0");
+        if (cdEl) cdEl.textContent = m + ":" + s;
+      }, 1000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!state.sync.autoSync) return;
+        if (document.visibilityState === "visible") {
+          runSyncCheck("Quay lại tab");
+        } else {
+          lsSet(LS_TARIFF, state.tariff);
+          lsSet(LS_CHANH_XE, state.chanhXe);
+          lsSet(LS_SENDERS, state.senders);
+          lsSet(LS_SYNC, state.sync);
+        }
+      });
+      window.addEventListener("online", () => {
+        if (state.sync.autoSync) runSyncCheck("Có mạng lại");
+      });
+      window.addEventListener("pagehide", () => {
+        lsSet(LS_TARIFF, state.tariff);
+        lsSet(LS_CHANH_XE, state.chanhXe);
+        lsSet(LS_SENDERS, state.senders);
+        lsSet(LS_SYNC, state.sync);
+        const url = String(state.sync.url || "").trim();
+        const isDynamicApi = /^https?:\/\//i.test(url) && !/\.json(\?|#|$)/i.test(url);
+        if (state.sync.autoSync && isDynamicApi && navigator.sendBeacon) {
+          try {
+            navigator.sendBeacon(url, JSON.stringify({ event: "pagehide", ts: Date.now() }));
+          } catch (e) {}
+        }
+      });
+
+      // ===================== EVENT LISTENERS =====================
+      // Header, Export & Tabs
+      document.getElementById("btnDownloadIndexHtml").addEventListener("click", exportIndexHtml);
+      document.getElementById("btnUseGhJson").addEventListener("click", () => {
+        state.sync.url = "./backup/tariff-latest.json";
+        document.getElementById("syncUrl").value = state.sync.url;
+        lsSet(LS_SYNC, state.sync);
+        showToast("Đã gắn URL ./backup/tariff-latest.json (GitHub Pages).");
+        runSyncCheck("Thủ công");
+      });
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const nextDark = !document.body.classList.contains("dark");
+        applyTheme(nextDark);
+        lsSet(LS_THEME, nextDark);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.dataset.tab));
+      });
+      document.getElementById("headerAutoBtn").addEventListener("click", () => switchTab("tab3"));
+      document.getElementById("headerSenderBtn").addEventListener("click", () => openSenderModal(false));
+      document.getElementById("btnManageSenders").addEventListener("click", () => openSenderModal(false));
+      document.getElementById("btnAddSenderQuick").addEventListener("click", () => openSenderModal(true));
+      document.getElementById("btnT2ChangeSender").addEventListener("click", () => openSenderModal(false));
+      document.getElementById("senderSelect").addEventListener("change", (e) => {
+        state.activeSenderId = e.target.value;
+        lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+        renderAll(true);
+        showToast("Đã chọn điểm gửi: " + getActiveSender().label);
+      });
+
+      // Sender Modal controls
+      document.getElementById("btnCloseModal").addEventListener("click", closeSenderModal);
+      document.getElementById("btnCloseModal2").addEventListener("click", closeSenderModal);
+      senderModal.addEventListener("click", (e) => {
+        if (e.target === senderModal) closeSenderModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && senderModal.classList.contains("open")) closeSenderModal();
+      });
+      document.getElementById("mTabList").addEventListener("click", () => showSenderModalTab("list"));
+      document.getElementById("mTabForm").addEventListener("click", () => openSenderForm(null));
+      document.getElementById("btnCancelSenderForm").addEventListener("click", () => showSenderModalTab("list"));
+      document.getElementById("sfProvince").addEventListener("change", (e) => {
+        document.getElementById("sfAgSubWrap").style.display = Number(e.target.value) === 1 ? "block" : "none";
+      });
+      document.querySelectorAll("#sfAgSubToggle button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.sfAgSub = b.dataset.ag;
+          document.querySelectorAll("#sfAgSubToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+      document.querySelectorAll("#sfAddrToggle button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.sfIsXa = b.dataset.xa === "1";
+          document.querySelectorAll("#sfAddrToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+      document.getElementById("btnSaveSender").addEventListener("click", () => {
+        const err = document.getElementById("senderFormErr");
+        const label = document.getElementById("sfLabel").value.trim();
+        const street = document.getElementById("sfStreet").value.trim();
+        if (!label || !street) {
+          err.textContent = "Vui lòng nhập đầy đủ Tên gợi nhớ và Địa chỉ chi tiết.";
+          err.classList.add("show");
+          return;
+        }
+        err.classList.remove("show");
+        const sid = document.getElementById("sfId").value.trim();
+        const isDef = document.getElementById("sfDefault").checked;
+        const obj = {
+          id: sid || "s_" + Date.now(),
+          label,
+          street,
+          provinceId: Number(document.getElementById("sfProvince").value) || 1,
+          agSub: state.sfAgSub,
+          isXa: Boolean(state.sfIsXa),
+          fullName: document.getElementById("sfName").value.trim(),
+          phone: document.getElementById("sfPhone").value.trim(),
+          isDefault: isDef
+        };
+        if (isDef) state.senders.forEach((x) => { x.isDefault = false; });
+        if (sid) {
+          const idx = state.senders.findIndex((x) => x.id === sid);
+          if (idx >= 0) state.senders[idx] = obj;
+        } else {
+          state.senders.push(obj);
+          state.activeSenderId = obj.id;
+        }
+        if (!state.senders.some((x) => x.isDefault)) state.senders[0].isDefault = true;
+        lsSet(LS_SENDERS, state.senders);
+        lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+        renderAll(true);
+        renderSenderModalList();
+        showSenderModalTab("list");
+        showToast("Đã lưu địa chỉ: " + obj.label);
+      });
+      document.getElementById("btnExportSenders").addEventListener("click", () => {
+        downloadFile("dia-chi-nguoi-gui.json", JSON.stringify(state.senders, null, 2), "application/json");
+      });
+      document.getElementById("btnImportSenders").addEventListener("click", () => {
+        document.getElementById("inpImportSenders").click();
+      });
+      document.getElementById("inpImportSenders").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const arr = JSON.parse(String(rd.result));
+            if (!Array.isArray(arr) || !arr.length) throw new Error("File JSON không hợp lệ hoặc rỗng");
+            const clean = arr.filter((x) => x && x.label && x.street).map((x, i) => ({
+              id: x.id ? String(x.id) : "s_imp_" + Date.now() + "_" + i,
+              label: String(x.label),
+              street: String(x.street),
+              provinceId: Number(x.provinceId) || 1,
+              agSub: x.agSub === "KG" ? "KG" : "AG",
+              isXa: Boolean(x.isXa),
+              fullName: x.fullName ? String(x.fullName) : "",
+              phone: x.phone ? String(x.phone) : "",
+              isDefault: Boolean(x.isDefault)
+            }));
+            if (!clean.length) throw new Error("Không tìm thấy địa chỉ hợp lệ trong file JSON");
+            if (!clean.some((x) => x.isDefault)) clean[0].isDefault = true;
+            state.senders = clean;
+            state.activeSenderId = (clean.find((x) => x.isDefault) || clean[0]).id;
+            lsSet(LS_SENDERS, state.senders);
+            lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+            renderAll(true);
+            renderSenderModalList();
+            showToast("Đã nhập " + clean.length + " địa chỉ người gửi!");
+          } catch (err) {
+            showToast("Lỗi: " + err.message);
+          }
+        };
+        rd.readAsText(f);
+        e.target.value = "";
+      });
+      document.getElementById("btnResetSenders").addEventListener("click", () => {
+        state.senders = clone(DEFAULT_SENDERS);
+        state.activeSenderId = state.senders[0].id;
+        lsSet(LS_SENDERS, state.senders);
+        lsSet(LS_ACTIVE_SENDER, state.activeSenderId);
+        renderAll(true);
+        renderSenderModalList();
+        showSenderModalTab("list");
+        showToast("Đã khôi phục địa chỉ người gửi mặc định.");
+      });
+
+      // Weight controls (1 – 100 kg)
+      const wRange = document.getElementById("wRange");
+      const wInput = document.getElementById("wInput");
+      wRange.addEventListener("input", () => {
+        const w = Math.max(1, Math.min(50, Number(wRange.value) || 1));
+        state.weight = w;
+        wInput.value = String(w);
+        renderTab1(false);
+      });
+      wInput.addEventListener("input", () => {
+        const raw = Number(wInput.value);
+        if (!isFinite(raw) || raw < 1) return;
+        const w = Math.min(100, raw);
+        state.weight = w;
+        wRange.value = String(Math.min(50, w));
+        renderTab1(false);
+      });
+      wInput.addEventListener("change", () => {
+        const w = Math.max(1, Math.min(100, Number(wInput.value) || 1));
+        state.weight = w;
+        wInput.value = String(w);
+        wRange.value = String(Math.min(50, w));
+        renderAll(true);
+      });
+      document.querySelectorAll(".w-preset").forEach((b) => {
+        b.addEventListener("click", () => {
+          const w = Number(b.dataset.w) || 1;
+          state.weight = w;
+          wRange.value = String(Math.min(50, w));
+          wInput.value = String(w);
+          renderAll(true);
+        });
+      });
+
+      // Province search & expand controls
+      document.getElementById("provSearch").addEventListener("input", (e) => {
+        state.provSearch = e.target.value || "";
+        renderZoneAndProvinceControls();
+      });
+      document.getElementById("btnClearProvSearch").addEventListener("click", () => {
+        state.provSearch = "";
+        document.getElementById("provSearch").value = "";
+        renderZoneAndProvinceControls();
+      });
+      document.getElementById("btnToggleAllProvs").addEventListener("click", () => {
+        state.showAllProvs = !state.showAllProvs;
+        renderZoneAndProvinceControls();
+      });
+
+      // Tab 1 controls
+      document.getElementById("provinceSelect").addEventListener("change", (e) => {
+        state.provinceId = Number(e.target.value) || 8;
+        renderTab1(true);
+      });
+      document.querySelectorAll("#destAgSubToggle button").forEach((b) => b.addEventListener("click", () => {
+        state.destAgSub = b.dataset.ag;
+        document.querySelectorAll("#destAgSubToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        renderTab1(true);
+      }));
+      document.querySelectorAll("#addrToggle button").forEach((b) => b.addEventListener("click", () => {
+        state.addrType = b.dataset.addr;
+        document.querySelectorAll("#addrToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        renderAll(true);
+      }));
+      document.getElementById("islandSelect").addEventListener("change", (e) => {
+        state.island = Number(e.target.value) || 0;
+        renderTab1(true);
+      });
+      document.querySelectorAll("#modeToggleT1 button, #modeToggleT2 button").forEach((b) => b.addEventListener("click", () => {
+        state.shippingMode = b.dataset.mode;
+        renderAll(true);
+      }));
+
+      ["dimL", "dimW", "dimH"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          if (id === "dimL") state.dimL = v;
+          if (id === "dimW") state.dimW = v;
+          if (id === "dimH") state.dimH = v;
+          renderTab1(false);
+        });
+      });
+      document.getElementById("codInput").addEventListener("input", (e) => { state.codVal = Math.max(0, Number(e.target.value) || 0); renderTab1(true); });
+      document.getElementById("shipDate").value = state.shipDate;
+      document.getElementById("shipDate").addEventListener("change", (e) => { state.shipDate = e.target.value || localIsoDate(); renderTab1(false); });
+      document.getElementById("cutoffSelect").addEventListener("change", (e) => { state.cutoff = e.target.value; renderTab1(false); });
+      document.getElementById("handoverSelect").addEventListener("change", (e) => { state.handover = e.target.value; renderTab1(true); });
+      document.getElementById("chkCod").addEventListener("change", (e) => { state.isCod = e.target.checked; renderTab1(true); });
+      document.getElementById("chkNoFly").addEventListener("change", (e) => { state.noFly = e.target.checked; renderTab1(false); });
+      document.getElementById("chkPeak").addEventListener("change", (e) => { state.peak = e.target.checked; renderTab1(false); });
+      document.getElementById("chkSkipSun").addEventListener("change", (e) => { state.skipSun = e.target.checked; renderTab1(false); });
+      document.getElementById("chkVnpEst").addEventListener("change", (e) => { state.vnpEst = e.target.checked; renderTab1(true); });
+      document.getElementById("chkVnpRemote").addEventListener("change", (e) => { state.vnpRemote = e.target.checked; renderTab1(true); });
+
+      document.querySelectorAll("#chartModeToggle button").forEach((b) => b.addEventListener("click", () => {
+        state.chartMode = b.dataset.cm;
+        document.querySelectorAll("#chartModeToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        renderTab1(false);
+      }));
+      document.querySelectorAll("#sortChips button").forEach((b) => b.addEventListener("click", () => {
+        state.sortMode = b.dataset.sort;
+        document.querySelectorAll("#sortChips button").forEach((x) => x.classList.toggle("active", x === b));
+        renderTab1(false);
+      }));
+
+      document.getElementById("btnResetOrder").addEventListener("click", () => {
+        state.weight = 1; state.dimL = 0; state.dimW = 0; state.dimH = 0; state.codVal = 0;
+        state.isCod = false; state.noFly = false; state.peak = false; state.addrType = "P"; state.island = 0;
+        state.cutoff = "before"; state.handover = "dropoff";
+        wRange.value = "1"; wInput.value = "1";
+        document.getElementById("dimL").value = ""; document.getElementById("dimW").value = ""; document.getElementById("dimH").value = "";
+        document.getElementById("codInput").value = "0"; document.getElementById("islandSelect").value = "0";
+        document.getElementById("cutoffSelect").value = "before"; document.getElementById("handoverSelect").value = "dropoff";
+        document.getElementById("chkCod").checked = false; document.getElementById("chkNoFly").checked = false; document.getElementById("chkPeak").checked = false;
+        document.querySelectorAll("#addrToggle button").forEach((x) => x.classList.toggle("active", x.dataset.addr === "P"));
+        renderAll(true);
+        showToast("Đã đặt lại thông số đơn hàng.");
+      });
+
+      document.getElementById("btnCopyQuote").addEventListener("click", () => {
+        const origin = getActiveSender();
+        const op = getProvince(origin.provinceId);
+        const dp = getProvince(state.provinceId);
+        const res = calcAll(dp.id);
+        const top = res.list.filter((x) => x.eligible && x.total !== null).sort((a, b) => a.total - b.total).slice(0, 5);
+        const lines = [
+          "BÁO GIÁ VẬN CHUYỂN (" + fmtKg(state.weight) + ", " + (state.addrType === "P" ? "Phường" : "Xã") + ")",
+          "Từ: " + origin.street + ", " + op.name + " -> Đến: " + dp.name + " (" + res.route.label + ")"
+        ].concat(top.map((r, i) => (i + 1) + ". " + r.name + ": " + fmtVND(r.total) + " | SLA " + r.sla.daysTxt + " (" + r.sla.dateTxt + ")"));
+        copyText(lines.join("\n"), "Đã sao chép báo giá nhanh!");
+      });
+
+      // Tab 2 controls & CSV export
+      document.querySelectorAll("#t2ViewToggle button").forEach((b) => b.addEventListener("click", () => {
+        state.t2View = b.dataset.view;
+        document.querySelectorAll("#t2ViewToggle button").forEach((x) => x.classList.toggle("active", x === b));
+        renderTab2();
+      }));
+      document.getElementById("t2ZoneFilter").addEventListener("change", (e) => { state.t2ZoneFilter = e.target.value; renderTab2(); });
+      document.getElementById("t2Search").addEventListener("input", (e) => { state.t2Search = e.target.value || ""; renderTab2(); });
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+      document.getElementById("btnCopyT2").addEventListener("click", () => {
+        const txt = Array.from(document.querySelectorAll("#t2TableWrap tr")).map((tr) =>
+          Array.from(tr.querySelectorAll("th,td")).map((c) => c.innerText.replace(/\s+/g, " ").trim()).join("\t")
+        ).join("\n");
+        copyText(txt, "Đã sao chép bảng 34 tỉnh/thành!");
+      });
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const activeCx = (state.chanhXe || []).filter((c) => c && c.enabled);
+        const header = ["STT", "Tinh/TP", "Ten cu", "Tuyen", "GHTK Express", "GHTK BBS", "Viettel Post TK", "VNPost", "J&T", "GHN", "SPX"]
+          .concat(activeCx.map((c) => c.name))
+          .concat(["SLA"]);
+        const rows = PROVINCES.map((p) => {
+          const res = calcAll(p.id);
+          const g = (id) => { const x = res.all.find((i) => i.id === id); return x && x.eligible && x.total !== null ? Math.round(x.total) : ""; };
+          const ref = res.all.find((i) => i.id === "ghtk_exp");
+          return [p.id, p.name, p.oldNames, res.route.label, g("ghtk_exp"), g("ghtk_bbs"), g("vtp_vtk"), g("vnpost"), g("jt"), g("ghn"), g("spx")]
+            .concat(activeCx.map((c) => g("cx_" + c.id)))
+            .concat([ref ? ref.sla.daysTxt : ""]);
+        });
+        const csv = "\uFEFF" + [header].concat(rows).map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+        downloadFile("bang-cuoc-34-tinh-" + state.weight + "kg.csv", csv, "text/csv;charset=utf-8");
+        showToast("Đã xuất file CSV Excel!");
+      });
+
+      // Tab 3 controls & Smart Parser
+      document.getElementById("chkAutoSync").addEventListener("change", (e) => {
+        state.sync.autoSync = e.target.checked;
+        lsSet(LS_SYNC, state.sync);
+        renderHeader();
+      });
+      document.getElementById("syncInterval").addEventListener("change", (e) => {
+        state.sync.intervalSec = Number(e.target.value) || 0;
+        countdownSec = state.sync.intervalSec;
+        lsSet(LS_SYNC, state.sync);
+      });
+      document.getElementById("syncUrl").addEventListener("change", (e) => {
+        state.sync.url = e.target.value.trim();
+        lsSet(LS_SYNC, state.sync);
+      });
+      document.getElementById("btnSyncNow").addEventListener("click", () => runSyncCheck("Thủ công"));
+      document.getElementById("btnDemoChange").addEventListener("click", () => {
+        const next = clone(state.tariff);
+        next.ghtkExp.ppxd = next.ghtkExp.ppxd === 5 ? 8 : 5;
+        next.vtp.ppxd = next.vtp.ppxd === 7 ? 10 : 7;
+        applyTariffChange(next, "Demo đổi PPXD: GHTK " + next.ghtkExp.ppxd + "%, VTP " + next.vtp.ppxd + "%");
+        renderAll(true);
+      });
+      document.getElementById("btnDownloadTariff").addEventListener("click", () => {
+        downloadFile("tariff-latest.json", JSON.stringify(state.tariff, null, 2), "application/json");
+      });
+      document.getElementById("btnRestoreDefault").addEventListener("click", () => {
+        state.tariff = clone(DEFAULT_TARIFF);
+        state.slaCfg = clone(DEFAULT_SLA_CFG);
+        lsSet(LS_TARIFF, state.tariff);
+        lsSet(LS_SLA, state.slaCfg);
+        renderAll(true);
+        showToast("Đã khôi phục biểu giá & SLA mặc định 2026.12.");
+      });
+      document.getElementById("btnUndo").addEventListener("click", () => {
+        const prev = state.history.pop();
+        if (!prev) return;
+        state.tariff = prev;
+        lsSet(LS_TARIFF, state.tariff);
+        lsSet(LS_HISTORY, state.history);
+        renderAll(true);
+        showToast("Đã hoàn tác biểu giá trước đó.");
+      });
+      document.getElementById("btnParse").addEventListener("click", () => {
+        const txt = document.getElementById("parserInput").value || "";
+        const next = clone(state.tariff);
+        const changes = [];
+        const pick = (rx, sec, label) => {
+          const m = txt.match(rx);
+          if (m) {
+            const val = parseFloat(String(m[1]).replace(",", "."));
+            if (isFinite(val) && val >= 0 && val <= 60) {
+              next[sec].ppxd = val;
+              changes.push(label + ": PPXD " + val + "%");
+            }
+          }
+        };
+        pick(/ghtk\s*bbs[^.\n]{0,30}?(\d+(?:[.,]\d+)?)\s*%/i, "ghtkBbs", "GHTK BBS");
+        pick(/ghtk(?!\s*bbs)[^.\n]{0,40}?(\d+(?:[.,]\d+)?)\s*%/i, "ghtkExp", "GHTK Express");
+        pick(/viettel\s*post[^.\n]{0,40}?(\d+(?:[.,]\d+)?)\s*%/i, "vtp", "Viettel Post");
+        pick(/ghn[^.\n]{0,40}?(\d+(?:[.,]\d+)?)\s*%/i, "ghn", "GHN");
+        pick(/j&t[^.\n]{0,40}?(\d+(?:[.,]\d+)?)\s*%/i, "jt", "J&T");
+        pick(/vnpost[^.\n]{0,40}?(\d+(?:[.,]\d+)?)\s*%/i, "vnpost", "VNPost");
+        const prevEl = document.getElementById("parserPreview");
+        const applyBtn = document.getElementById("btnApplyParsed");
+        if (!changes.length) {
+          state.pendingParsed = null;
+          applyBtn.style.display = "none";
+          prevEl.textContent = "Không nhận diện được % PPXD nào trong đoạn văn.";
+        } else {
+          state.pendingParsed = next;
+          applyBtn.style.display = "inline-flex";
+          prevEl.innerHTML = "Phát hiện: <strong>" + escHtml(changes.join(", ")) + "</strong>";
+        }
+      });
+      document.getElementById("btnApplyParsed").addEventListener("click", () => {
+        if (!state.pendingParsed) return;
+        applyTariffChange(state.pendingParsed, "Áp dụng Smart Parser");
+        state.pendingParsed = null;
+        document.getElementById("btnApplyParsed").style.display = "none";
+        document.getElementById("parserInput").value = "";
+        document.getElementById("parserPreview").textContent = "";
+        renderAll(true);
+      });
+
+      // ===================== TAB 4: CHÀNH XE =====================
+      function syncCxPricingFields() {
+        const isPkg = document.getElementById("cxPricingType").value === "per_pkg";
+        document.getElementById("cxIncludedKg").disabled = isPkg;
+        document.getElementById("cxPerExtraKg").disabled = isPkg;
+      }
+
+      function populateCxProvGrid(selectedIds) {
+        const set = new Set((selectedIds || []).map(Number));
+        document.getElementById("cxProvGrid").innerHTML = PROVINCES.map((p) =>
+          '<label class="cx-prov-item"><input type="checkbox" value="' + p.id + '"' + (set.has(p.id) ? " checked" : "") + "><span>" + p.id + ". " + escHtml(p.name) + "</span></label>"
+        ).join("");
+      }
+
+      function saveChanhXe(msg) {
+        lsSet(LS_CHANH_XE, state.chanhXe);
+        updateCxBadges();
+        renderTab4();
+        renderTab1(true);
+        if (msg) showToast(msg);
+      }
+
+      function updateCxBadges() {
+        const total = state.chanhXe.length;
+        const active = state.chanhXe.filter((c) => c && c.enabled).length;
+        document.getElementById("tabCxCount").textContent = String(total);
+        const lb = document.getElementById("cxLiveBadge");
+        if (lb) lb.textContent = "Đã tự lưu " + total + " chành xe • Đang bật so sánh ở Tab 1: " + active;
+      }
+
+      function resetCxForm() {
+        document.getElementById("cxFormErr").classList.remove("show");
+        document.getElementById("cxFormTitle").textContent = "➕ Thêm chành xe mới";
+        document.getElementById("cxId").value = "";
+        document.getElementById("cxName").value = "";
+        document.getElementById("cxPhone").value = "";
+        document.getElementById("cxStation").value = "";
+        document.getElementById("cxPricingType").value = "per_kg";
+        document.getElementById("cxBaseFee").value = "30000";
+        document.getElementById("cxIncludedKg").value = "5";
+        document.getElementById("cxPerExtraKg").value = "2500";
+        document.getElementById("cxMinFee").value = "25000";
+        document.getElementById("cxDimDivisor").value = "5000";
+        document.getElementById("cxExtraFee").value = "0";
+        document.getElementById("cxSlaMin").value = "1";
+        document.getElementById("cxSlaMax").value = "2";
+        document.getElementById("cxNote").value = "";
+        document.getElementById("cxEnabled").checked = true;
+        document.getElementById("btnCancelCx").style.display = "none";
+        state.cxScope = "all";
+        document.querySelectorAll("#cxScopeToggle button").forEach((b) => b.classList.toggle("active", b.dataset.scope === "all"));
+        document.getElementById("cxProvincesWrap").style.display = "none";
+        populateCxProvGrid([]);
+        syncCxPricingFields();
+      }
+
+      function renderTab4() {
+        updateCxBadges();
+        if (!document.getElementById("cxProvGrid").innerHTML) populateCxProvGrid([]);
+        syncCxPricingFields();
+        const wrap = document.getElementById("cxListWrap");
+        if (!state.chanhXe.length) {
+          wrap.innerHTML = '<div style="color:var(--text-muted); font-size:12.5px;">Chưa có chành xe nào. Thêm mới ở bên trái hoặc bấm Khôi phục 4 mẫu.</div>';
+          return;
+        }
+        wrap.innerHTML = state.chanhXe.map((cx) => {
+          const scopeTxt = cx.scope === "all"
+            ? "Toàn quốc (34 tỉnh)"
+            : (Array.isArray(cx.provinceIds) ? cx.provinceIds.length + " tỉnh đã chọn" : "Chưa chọn tỉnh");
+          const priceTxt = cx.pricingType === "per_pkg"
+            ? "Đồng giá " + fmtVND(cx.baseFee) + "/kiện"
+            : fmtVND(cx.baseFee) + " (" + cx.includedKg + "kg đầu) + " + fmtVND(cx.perExtraKg) + "/kg vượt";
+          return '<div class="cx-card' + (cx.enabled ? "" : " inactive") + '">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">' +
+            '<div><strong style="font-size:13.5px;">' + escHtml(cx.name) + "</strong> " +
+            '<span class="badge b-green">Đã tự lưu</span> ' +
+            (cx.enabled ? '<span class="badge b-purple">Đang bật Tab 1</span>' : '<span class="badge b-gray">Đang tắt</span>') + "</div>" +
+            '<span class="badge b-blue">' + escHtml(scopeTxt) + "</span></div>" +
+            '<div style="font-size:12px; margin-top:5px;">💰 <strong>' + escHtml(priceTxt) + "</strong> • Tối thiểu: " + fmtVND(cx.minFee) +
+            (cx.extraFee ? " • Phụ phí: " + fmtVND(cx.extraFee) : "") + " • SLA: " + escHtml(cx.slaMin) + "–" + escHtml(cx.slaMax) + " ngày</div>" +
+            '<div class="old-names" style="margin-top:3px;">' +
+            (cx.phone ? "📞 " + escHtml(cx.phone) + " • " : "") +
+            (cx.station ? "📍 " + escHtml(cx.station) : "") +
+            (cx.note ? "<br>" + escHtml(cx.note) : "") + "</div>" +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+            '<button type="button" class="btn btn-sm" data-cxact="toggle" data-cxid="' + escHtml(cx.id) + '">' + (cx.enabled ? "⏸ Tắt" : "▶ Bật so sánh") + "</button>" +
+            '<button type="button" class="btn btn-sm" data-cxact="edit" data-cxid="' + escHtml(cx.id) + '">✏️ Sửa</button>' +
+            '<button type="button" class="btn btn-sm" data-cxact="dup" data-cxid="' + escHtml(cx.id) + '">📄 Nhân bản</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-cxact="del" data-cxid="' + escHtml(cx.id) + '">🗑️ Xóa</button>' +
+            "</div></div>";
+        }).join("");
+
+        wrap.querySelectorAll("button[data-cxact]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const id = b.dataset.cxid;
+            const act = b.dataset.cxact;
+            const idx = state.chanhXe.findIndex((x) => x.id === id);
+            if (idx < 0) return;
+            const item = state.chanhXe[idx];
+            if (act === "toggle") {
+              item.enabled = !item.enabled;
+              saveChanhXe((item.enabled ? "Đã bật " : "Đã tắt ") + item.name);
+            } else if (act === "edit") {
+              document.getElementById("cxFormTitle").textContent = "✏️ Sửa chành xe: " + item.name;
+              document.getElementById("cxId").value = item.id;
+              document.getElementById("cxName").value = item.name || "";
+              document.getElementById("cxPhone").value = item.phone || "";
+              document.getElementById("cxStation").value = item.station || "";
+              document.getElementById("cxPricingType").value = item.pricingType || "per_kg";
+              document.getElementById("cxBaseFee").value = String(item.baseFee || 0);
+              document.getElementById("cxIncludedKg").value = String(item.includedKg || 0);
+              document.getElementById("cxPerExtraKg").value = String(item.perExtraKg || 0);
+              document.getElementById("cxMinFee").value = String(item.minFee || 0);
+              document.getElementById("cxDimDivisor").value = String(item.dimDivisor || 0);
+              document.getElementById("cxExtraFee").value = String(item.extraFee || 0);
+              document.getElementById("cxSlaMin").value = String(item.slaMin || 1);
+              document.getElementById("cxSlaMax").value = String(item.slaMax || 2);
+              document.getElementById("cxNote").value = item.note || "";
+              document.getElementById("cxEnabled").checked = Boolean(item.enabled);
+              document.getElementById("btnCancelCx").style.display = "inline-flex";
+              state.cxScope = item.scope === "custom" ? "custom" : "all";
+              document.querySelectorAll("#cxScopeToggle button").forEach((x) => x.classList.toggle("active", x.dataset.scope === state.cxScope));
+              document.getElementById("cxProvincesWrap").style.display = state.cxScope === "custom" ? "block" : "none";
+              populateCxProvGrid(item.provinceIds || []);
+              syncCxPricingFields();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (act === "dup") {
+              const copy = clone(item);
+              copy.id = "cx_" + Date.now();
+              copy.name = item.name + " (Bản sao)";
+              state.chanhXe.push(copy);
+              saveChanhXe("Đã tự động lưu bản sao: " + copy.name);
+            } else if (act === "del") {
+              const editingId = document.getElementById("cxId").value;
+              state.chanhXe.splice(idx, 1);
+              if (editingId === id) resetCxForm();
+              saveChanhXe("Đã xóa chành xe: " + item.name);
+            }
+          });
+        });
+      }
+
+      document.getElementById("cxPricingType").addEventListener("change", syncCxPricingFields);
+      document.querySelectorAll("#cxScopeToggle button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.cxScope = b.dataset.scope;
+          document.querySelectorAll("#cxScopeToggle button").forEach((x) => x.classList.toggle("active", x === b));
+          document.getElementById("cxProvincesWrap").style.display = state.cxScope === "custom" ? "block" : "none";
+        });
+      });
+      document.getElementById("cxQuickMekong").addEventListener("click", () => populateCxProvGrid([1, 2, 4, 5, 6, 7, 8]));
+      document.getElementById("cxQuickClear").addEventListener("click", () => populateCxProvGrid([]));
+      document.getElementById("btnCancelCx").addEventListener("click", resetCxForm);
+
+      document.getElementById("btnSaveCx").addEventListener("click", () => {
+        const err = document.getElementById("cxFormErr");
+        const id = document.getElementById("cxId").value.trim();
+        const name = document.getElementById("cxName").value.trim();
+        if (!name) {
+          err.textContent = "Vui lòng nhập Tên chành xe / nhà xe.";
+          err.classList.add("show");
+          return;
+        }
+        const checkedProvs = Array.from(document.querySelectorAll('#cxProvGrid input[type="checkbox"]:checked'))
+          .map((el) => Number(el.value));
+        if (state.cxScope === "custom" && checkedProvs.length === 0) {
+          err.textContent = "Vui lòng chọn ít nhất 1 tỉnh phục vụ hoặc chuyển sang Toàn quốc (34 tỉnh).";
+          err.classList.add("show");
+          return;
+        }
+        err.classList.remove("show");
+        const sMin = Math.max(0.5, Number(document.getElementById("cxSlaMin").value) || 1);
+        const sMax = Math.max(sMin, Number(document.getElementById("cxSlaMax").value) || sMin);
+        const obj = {
+          id: id || "cx_" + Date.now(),
+          name,
+          phone: document.getElementById("cxPhone").value.trim(),
+          station: document.getElementById("cxStation").value.trim(),
+          pricingType: document.getElementById("cxPricingType").value === "per_pkg" ? "per_pkg" : "per_kg",
+          baseFee: numOr(document.getElementById("cxBaseFee").value, 0),
+          includedKg: numOr(document.getElementById("cxIncludedKg").value, 0),
+          perExtraKg: numOr(document.getElementById("cxPerExtraKg").value, 0),
+          minFee: numOr(document.getElementById("cxMinFee").value, 0),
+          dimDivisor: Number(document.getElementById("cxDimDivisor").value) || 0,
+          extraFee: numOr(document.getElementById("cxExtraFee").value, 0),
+          slaMin: sMin,
+          slaMax: sMax,
+          scope: state.cxScope === "custom" ? "custom" : "all",
+          provinceIds: state.cxScope === "custom" ? checkedProvs : [],
+          note: document.getElementById("cxNote").value.trim(),
+          enabled: document.getElementById("cxEnabled").checked
+        };
+        if (id) {
+          const idx = state.chanhXe.findIndex((x) => x.id === id);
+          if (idx >= 0) state.chanhXe[idx] = obj;
+          else state.chanhXe.push(obj);
+        } else {
+          state.chanhXe.push(obj);
+        }
+        resetCxForm();
+        saveChanhXe((id ? "Đã cập nhật chành xe: " : "Đã lưu chành xe mới: ") + obj.name);
+      });
+
+      document.getElementById("btnExportCx").addEventListener("click", () => {
+        downloadFile("chanh-xe-backup.json", JSON.stringify(state.chanhXe, null, 2), "application/json");
+        showToast("Đã xuất danh sách chành xe (JSON).");
+      });
+      document.getElementById("btnImportCx").addEventListener("click", () => {
+        document.getElementById("inpImportCx").click();
+      });
+      document.getElementById("inpImportCx").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const arr = JSON.parse(String(rd.result));
+            if (!Array.isArray(arr)) throw new Error("File JSON phải là danh sách chành xe");
+            const clean = arr.filter((x) => x && x.name).map((x, i) => ({
+              id: x.id ? String(x.id) : "cx_imp_" + Date.now() + "_" + i,
+              name: String(x.name),
+              phone: x.phone ? String(x.phone) : "",
+              station: x.station ? String(x.station) : "",
+              pricingType: x.pricingType === "per_pkg" ? "per_pkg" : "per_kg",
+              baseFee: numOr(x.baseFee, 0),
+              includedKg: numOr(x.includedKg, 0),
+              perExtraKg: numOr(x.perExtraKg, 0),
+              minFee: numOr(x.minFee, 0),
+              dimDivisor: Number(x.dimDivisor) || 0,
+              extraFee: numOr(x.extraFee, 0),
+              slaMin: Math.max(0.5, Number(x.slaMin) || 1),
+              slaMax: Math.max(0.5, Number(x.slaMax) || Number(x.slaMin) || 2),
+              scope: x.scope === "custom" ? "custom" : "all",
+              provinceIds: Array.isArray(x.provinceIds) ? x.provinceIds.map(Number).filter((n) => n >= 1 && n <= 34) : [],
+              note: x.note ? String(x.note) : "",
+              enabled: x.enabled !== false
+            }));
+            if (!clean.length) throw new Error("Không tìm thấy chành xe hợp lệ trong file JSON");
+            state.chanhXe = clean;
+            resetCxForm();
+            saveChanhXe("Đã nhập " + clean.length + " chành xe từ JSON!");
+          } catch (err) {
+            showToast("Lỗi nhập JSON: " + err.message);
+          }
+        };
+        rd.readAsText(f);
+        e.target.value = "";
+      });
+      document.getElementById("btnResetCx").addEventListener("click", () => {
+        state.chanhXe = clone(DEFAULT_CHANH_XE);
+        resetCxForm();
+        saveChanhXe("Đã khôi phục 4 chành xe mẫu.");
+      });
+
+      // ===================== MOBILE UX HELPERS =====================
+      const mobileJumpBtn = document.getElementById("mobileJumpBtn");
+      const resultsColEl = document.getElementById("resultsCol");
+      let viewingResultsOnMobile = false;
+
+      function updateMobileJumpState() {
+        if (!mobileJumpBtn || !resultsColEl || window.innerWidth > 640) return;
+        const rect = resultsColEl.getBoundingClientRect();
+        viewingResultsOnMobile = rect.top <= window.innerHeight * 0.45;
+        mobileJumpBtn.textContent = viewingResultsOnMobile ? "↑ Sửa đơn" : "Xem KQ ↓";
+      }
+      if (mobileJumpBtn && resultsColEl) {
+        mobileJumpBtn.addEventListener("click", () => {
+          if (viewingResultsOnMobile) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            resultsColEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+        window.addEventListener("scroll", updateMobileJumpState, { passive: true });
+        window.addEventListener("resize", updateMobileJumpState, { passive: true });
+      }
+
+      // Ẩn thanh đáy/thanh nổi khi người dùng mở bàn phím nhập liệu trên điện thoại
+      let kbTimer = null;
+      const isTextEntry = (el) => {
+        if (!el || !el.tagName) return false;
+        const tag = el.tagName.toUpperCase();
+        if (tag === "TEXTAREA") return true;
+        if (tag === "INPUT") {
+          const t = (el.type || "text").toLowerCase();
+          return ["text", "number", "url", "search", "tel", "email", "password"].includes(t);
+        }
+        return false;
+      };
+      document.addEventListener("focusin", (e) => {
+        if (window.innerWidth <= 640 && isTextEntry(e.target)) {
+          clearTimeout(kbTimer);
+          document.body.classList.add("kb-open");
+        }
+      });
+      document.addEventListener("focusout", () => {
+        clearTimeout(kbTimer);
+        kbTimer = setTimeout(() => {
+          if (!isTextEntry(document.activeElement)) {
+            document.body.classList.remove("kb-open");
+          }
+        }, 120);
+      });
+
+      // ===================== BOOTSTRAP =====================
+      document.body.classList.add("on-tab1");
+      renderAll(false);
+      updateMobileJumpState();
+      if (state.sync.autoSync && state.sync.url) runSyncCheck("Mở trang");
+    } catch (fatalErr) {
+      const errMsg = String(fatalErr && fatalErr.message ? fatalErr.message : fatalErr)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      document.body.innerHTML =
+        '<div style="max-width:520px;margin:60px auto;padding:20px;font-family:sans-serif;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:12px;">' +
+        "<h2>Đã xảy ra lỗi khởi tạo ứng dụng</h2><p>" + errMsg + "</p></div>";
+    }
+  })();
+  </script>
+</body>
+</html>

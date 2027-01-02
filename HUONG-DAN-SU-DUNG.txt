@@ -1,0 +1,22 @@
+================================================================
+GOI UNG DUNG CHUAN GITHUB PAGES: TINH CUOC 34 TINH/THANH
+Ngay dong goi: 20:48:10 2/1/2027
+================================================================
+
+1. CACH DUA LEN GITHUB PAGES
+   Buoc 1: Giai nen toan bo file .zip nay ra mot thu muc tren may.
+   Buoc 2: Tren GitHub -> tao Repo che do Public -> Add file -> Upload files.
+           Keo TOAN BO file/thu muc ben trong vao thu muc goc repo
+           (dam bao co index.html va .nojekyll).
+           Meo hien file an: Windows bat 'Hidden items', Mac bam Cmd+Shift+.
+   Buoc 3: Vao Settings -> Pages -> Source: 'Deploy from a branch'
+           -> Branch: main / thu muc / (root) -> bam Save.
+           Cho 1-2 phut roi mo link https://<ten-user>.github.io/<ten-repo>/
+
+2. CACH CHAY OFFLINE TREN MAY TINH
+   - Mo truc tiep file index.html bang Chrome / Edge / Safari / Firefox.
+
+3. KHOI PHUC DU LIEU KHI CHUYEN TEN MIEN (neu co thu muc backup/)
+   - Nguoi gui : Bam 'Quan ly' -> 'Nhap JSON' -> backup/dia-chi-nguoi-gui-backup.json
+   - Chanh xe  : Mo Tab 4 -> 'Nhap JSON' -> backup/chanh-xe-backup.json
+   - Bieu gia  : Mo Tab 3 -> Bam 'Gan ./backup/tariff-latest.json'
